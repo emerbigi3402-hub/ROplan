@@ -138,7 +138,9 @@ const GAS_URL = "https://script.google.com/macros/s/AKfycbz2E-kTI-sQw8nH3pMBdZOm
 const IN_GAS = typeof google !== 'undefined' && google.script && google.script.run;
 const api = (fn, ...a) => IN_GAS
   ? new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...a))
-  : fetch(GAS_URL, { method: 'POST', body: JSON.stringify({ fn, args: a }) }).then(r => r.json()); // ไม่ตั้ง header เพื่อเลี่ยง CORS preflight
+  : fn === 'fetchAllData'
+    ? fetch(GAS_URL + '?action=data').then(r => r.json()) // อ่านข้อมูลด้วย GET (doGet เดิมรองรับอยู่แล้ว)
+    : fetch(GAS_URL, { method: 'POST', body: JSON.stringify({ fn, args: a }) }).then(r => r.json()); // ไม่ตั้ง header เพื่อเลี่ยง CORS preflight
 const call = async (fn, ...a) => { const r = await api(fn, ...a); if (r && r.status === 'error') throw new Error(r.message); return r; };
 
 // ===== 2) ค่าคงที่และตัวช่วย =====
