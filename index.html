@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ระบบจัดการน้ำ RO | บำราศนราดูร</title>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#10292e;--mut:#5f7d85;--teal:#0f766e;--pink:#be185d;--glass:rgba(255,255,255,.58);--edge:rgba(255,255,255,.85)}
@@ -91,7 +92,7 @@ tbody tr:hover td{background:rgba(20,184,166,.08)}
 <main>
 <section id="p-results" class="on">
   <div class="glass bar"><h3>🧪 ตารางบันทึกผลการตรวจ</h3><div>
-    <button class="btn r" onclick="pdf('print-results','RO_Results')">โหลด PDF</button>
+    <button class="btn r" onclick="pdf('print-results','RO_Results',true)">โหลด PDF</button>
     <button class="btn" onclick="quick(-1,'C/S',MI)">＋ เพิ่มผล</button></div></div>
   <div id="print-results" class="glass">
     <div class="ptitle">ตารางบันทึกผลการตรวจวิเคราะห์คุณภาพน้ำ RO ประจำปีงบประมาณ <span class="fyl"></span></div>
@@ -104,7 +105,7 @@ tbody tr:hover td{background:rgba(20,184,166,.08)}
 
 <section id="p-pm">
   <div class="glass bar"><h3>🛠 รายการบำรุงรักษา (PM)</h3><div>
-    <button class="btn r" onclick="pdf('print-pm','RO_PM')">โหลด PDF</button>
+    <button class="btn r" onclick="pdf('print-pm','RO_PM',false)">โหลด PDF</button>
     <button class="btn p" onclick="pmForm()">＋ บันทึก PM</button></div></div>
   <div id="print-pm" class="glass">
     <div class="ptitle">บันทึกการบำรุงรักษาระบบน้ำ RO ประจำปีงบประมาณ <span class="fyl"></span></div>
@@ -119,7 +120,7 @@ tbody tr:hover td{background:rgba(20,184,166,.08)}
 
 <section id="p-year">
   <div class="glass bar"><h3>🗓 แผนการส่งตรวจรายปี</h3><div>
-    <button class="btn r" onclick="pdf('print-year','RO_YearPlan')">โหลด PDF</button>
+    <button class="btn r" onclick="pdf('print-year','RO_YearPlan',true)">โหลด PDF</button>
     <button class="btn" onclick="planForm()">＋ เพิ่มจุดตรวจ</button></div></div>
   <div id="print-year" class="glass">
     <div class="ptitle">แผนการส่งตรวจวิเคราะห์คุณภาพน้ำ RO ประจำปีงบประมาณ <span class="fyl"></span></div>
@@ -350,17 +351,27 @@ async function view(rowIndex) {
 }
 
 // ===== 6) PDF: ทำสำเนากว้าง 1400px นอกกรอบจอ แล้วจับภาพ ไม่ตกขอบ ไม่ติด sticky/overflow =====
-async function pdf(id, name) {
+async function pdf(id, name, one) {
   const el = $(id); let cg; wait('กำลังเตรียมเอกสาร PDF...');
   try {
     await document.fonts.ready;
     el.classList.add('pdfstage'); window.scrollTo(0, 0);
     const t = el.querySelector('table.fx');
     if (t) { cg = document.createElement('colgroup'); cg.innerHTML = '<col style="width:34px"><col style="width:190px">' + '<col>'.repeat(26); t.prepend(cg); }
-    await new Promise(r => setTimeout(r, 700));
-    await html2pdf().set({ margin: 8, filename: `${name}_FY${FY}.pdf`, image: { type: 'jpeg', quality: .98 },
-      html2canvas: { scale: 2, useCORS: true, scrollX: 0, scrollY: 0, windowWidth: 1400, backgroundColor: '#ffffff' },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }, pagebreak: { mode: ['css', 'legacy'], avoid: 'tr' } }).from(el).save();
+    await new Promise(r => setTimeout(r, 600));
+    const cv = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff', useCORS: true, scrollX: 0, scrollY: 0, windowWidth: Math.max(1400, document.documentElement.clientWidth) });
+    const pdfDoc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+    const M = 4, PW = 297 - 2 * M, PH = 210 - 2 * M;           // ขอบกระดาษ 4 มม. ทั้ง 4 ด้าน
+    let k = PW / cv.width;                                     // มม. ต่อพิกเซล
+    if (one && cv.height * k > PH) k = PH / cv.height;         // บังคับให้พอดี 1 หน้า
+    const w = cv.width * k, x = M + (PW - w) / 2, sliceH = one ? cv.height : Math.floor(PH / k);
+    for (let y = 0, pg = 0; y < cv.height; y += sliceH, pg++) {
+      const h = Math.min(sliceH, cv.height - y), c = document.createElement('canvas');
+      c.width = cv.width; c.height = h; c.getContext('2d').drawImage(cv, 0, y, cv.width, h, 0, 0, cv.width, h);
+      if (pg) pdfDoc.addPage();
+      pdfDoc.addImage(c.toDataURL('image/jpeg', .95), 'JPEG', x, M, w, h * k);
+    }
+    pdfDoc.save(`${name}_FY${FY}.pdf`);
     Swal.close();
   } catch (e) { Swal.fire('ไม่สามารถสร้าง PDF ได้', String(e), 'error'); }
   finally { el.classList.remove('pdfstage'); cg && cg.remove(); }
