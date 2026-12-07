@@ -1,1 +1,372 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ระบบจัดการน้ำ RO | บำราศนราดูร</title>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#10292e;--mut:#5f7d85;--teal:#0f766e;--pink:#be185d;--glass:rgba(255,255,255,.58);--edge:rgba(255,255,255,.85)}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Sarabun',sans-serif;color:var(--ink);min-height:100vh;background:radial-gradient(900px 520px at 6% -6%,#c8efe9,transparent 60%),radial-gradient(800px 520px at 100% 0,#d9e5ff,transparent 55%),radial-gradient(760px 520px at 50% 115%,#fde3ee,transparent 60%),#f3f8fa;background-attachment:fixed}
+.glass{background:var(--glass);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--edge);border-radius:18px;box-shadow:0 8px 30px rgba(15,118,110,.08)}
+.top{position:sticky;top:8px;z-index:30;margin:8px auto;max-width:1500px;display:flex;align-items:center;gap:12px;padding:8px 14px}
+.top h1{font-size:20px;margin:0;font-weight:700}.top h1 span{color:var(--teal);margin-left:6px}
+main{max-width:1500px;margin:0 auto;padding:0 8px 24px}
+select,input{font:inherit}
+.fy{border:1px solid #bfe3df;background:rgba(255,255,255,.8);border-radius:10px;padding:3px 8px;font-weight:700;color:var(--teal)}
+.btn{border:1px solid var(--edge);background:linear-gradient(135deg,#14b8a6,#0f766e);color:#fff;padding:7px 14px;border-radius:12px;font:600 13px 'Sarabun';cursor:pointer;box-shadow:0 4px 14px rgba(15,118,110,.25)}
+.btn.g{background:var(--glass);color:var(--teal);box-shadow:none;border-color:#cde7e4}
+.btn.r{background:linear-gradient(135deg,#fb7185,#e11d48)}.btn.p{background:linear-gradient(135deg,#f472b6,#be185d)}
+.btn:focus-visible,select:focus-visible{outline:2px solid #0f766e;outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 14px;margin-bottom:10px}
+.bar h3{margin:0;font-size:17px}.bar div{display:flex;gap:8px;flex-wrap:wrap}
+#ov{position:fixed;inset:0;background:rgba(16,41,46,.25);backdrop-filter:blur(3px);z-index:40;display:none}
+#sb{position:fixed;top:8px;bottom:8px;left:8px;width:260px;z-index:50;padding:14px;transform:translateX(-120%);transition:transform .25s;display:flex;flex-direction:column;gap:4px;background:rgba(255,255,255,.8)}
+#sb.open{transform:none}#sb h2{margin:0 0 8px;font-size:18px;color:var(--teal)}
+#sb button,#sb a{all:unset;cursor:pointer;padding:10px 12px;border-radius:12px;font-size:14px;color:#37565c;display:block}
+#sb button:hover,#sb a:hover{background:rgba(20,184,166,.12)}#sb .on{background:rgba(20,184,166,.18)!important;color:var(--teal);font-weight:700}
+#sb hr{border:0;border-top:1px solid rgba(15,118,110,.15);margin:8px 0;width:100%}
+section{display:none}section.on{display:block}
+.tc{overflow:auto;max-height:68vh;border-radius:14px}
+table{border-collapse:separate;border-spacing:0;width:100%}
+th,td{padding:6px 8px;font-size:13px;text-align:center;white-space:nowrap;border-bottom:1px solid rgba(15,118,110,.12);border-right:1px solid rgba(15,118,110,.08);line-height:1.5}
+thead th{position:sticky;background:rgba(232,247,245,.95);color:#0b4f4a;z-index:2}
+thead tr:first-child th{top:0;height:34px}thead tr:nth-child(2) th{top:34px;font-size:11px}
+tbody tr:hover td{background:rgba(20,184,166,.08)}
+.l{text-align:left}.c{cursor:pointer}.add{color:#9fd5cf;opacity:.5}.c:hover .add{opacity:1}
+.v{font-weight:800;text-decoration:none}.v.b{color:#0f766e}.v.e{color:#2563eb}.img{color:#e11d48;margin-left:4px;text-decoration:none}
+.e-col{background:rgba(219,234,254,.25)}
+.dc{font-size:17px;font-weight:700}.dc.b{color:#0f766e}.dc.e{color:#2563eb}.dot{color:#e11d48;font-size:18px;text-decoration:none}.pl{color:#f59e0b;opacity:.6}
+.tot{font-weight:700;font-size:15px;background:rgba(15,118,110,.07)}
+.alert{animation:bl 1.2s infinite;color:#ef4444;background:#fee2e2;font-weight:700}
+@keyframes bl{50%{background:#ef4444;color:#fff}}
+@media(prefers-reduced-motion:reduce){.alert{animation:none}}
+.note{margin:12px;padding:10px;max-width:760px}.note h4{margin:0 0 6px}.note td,.note th{border:1px solid #cfe3e0;font-size:12px}
+.ptitle{display:none}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.card{padding:14px}.card h4{margin:0 0 4px}.card li{list-style:none;background:rgba(255,255,255,.7);border-radius:10px;padding:7px 10px;margin:6px 0;font-size:14px}.card ul{padding:0;margin:8px 0 0}
+.cb{border-color:#a7f3d0}.cb h4{color:#047857}.ce h4{color:#1d4ed8}.cs h4{color:#c2410c}
+.mn{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;margin-bottom:12px}.mn h3{margin:0;font-size:22px;color:var(--teal)}
+.swal2-popup{background:rgba(255,255,255,.88)!important;backdrop-filter:blur(18px);border-radius:22px!important;font-family:'Sarabun'}
+.fm label{display:block;text-align:left;font-size:12px;font-weight:600;margin:9px 0 3px}.fm input,.fm select{width:100%;padding:8px 10px;border:1px solid #cfe3e0;border-radius:10px;background:rgba(255,255,255,.85)}
+.sm{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}.sm div{background:rgba(255,255,255,.7);border-radius:12px;padding:8px}.sm b{font-size:20px}
+.chip{display:inline-block;background:rgba(20,184,166,.15);color:#0f766e;border-radius:99px;padding:2px 10px;font-size:11px;font-weight:700;margin:2px}
+/* ===== PDF stage: ทำสำเนาแบบกว้างคงที่ ไม่ตกขอบ ===== */
+.pdfstage{position:fixed;left:0;top:0;width:1400px;padding:16px;background:#fff;z-index:-1;color:#0f172a}
+.pdfstage *{backdrop-filter:none!important;box-shadow:none!important;animation:none!important}
+.pdfstage .glass{background:#fff!important;border:0;border-radius:0;margin:0}
+.pdfstage .ptitle{display:block;text-align:center;font-size:20px;font-weight:700;margin:0 0 10px;line-height:1.7}
+.pdfstage .tc{overflow:visible;max-height:none;border-radius:0}
+.pdfstage table{border-collapse:collapse}.pdfstage table.fx{table-layout:fixed}
+.pdfstage th,.pdfstage td{border:1px solid #64748b;font-size:11px;line-height:1.6;padding:4px 2px;white-space:normal;word-break:break-word;background:#fff;position:static}
+.pdfstage th{background:#e2efee;color:#0f172a}.pdfstage td.l{text-align:left;padding-left:6px}
+.pdfstage .alert{background:#ef4444;color:#fff}.pdfstage .note{margin:14px 0 0;padding:0}
+</style>
+</head>
+<body>
+<div id="ov" onclick="nav(false)"></div>
+<aside id="sb" class="glass">
+  <h2>💧 RO System</h2>
+  <button data-p="results" onclick="show('results')">🧪 ตารางบันทึกผลการตรวจ</button>
+  <button data-p="month" onclick="show('month')">📅 แผนส่งตรวจรายเดือน</button>
+  <button data-p="year" onclick="show('year')">🗓 ตารางรายปี (Year Plan)</button>
+  <button data-p="db" onclick="show('db')">🗂 ฐานข้อมูลจุดตรวจ</button>
+  <hr>
+  <button data-p="pm" onclick="show('pm')">🛠 รายการ PM</button>
+  <a href="https://aomaree12.github.io/rodb.github.io/" target="_blank">📊 Dashboard RO</a>
+  <a href="https://drive.google.com/file/d/17fUpMq_IKtusj-mSst2TPGxe7xTB1zov/view?usp=sharing" target="_blank">🧭 ผังระบบน้ำ</a>
+  <a href="https://drive.google.com/file/d/1Rr8SnvlBccDM2wP7tUoXgfJI2mC4yX8Q/view?usp=sharing" target="_blank">📘 แนวปฏิบัติ</a>
+</aside>
 
+<header class="glass top">
+  <button class="btn g" onclick="nav()" aria-label="เมนู">☰</button>
+  <h1>ระบบน้ำ RO <span>ปีงบประมาณ</span></h1>
+  <select id="fy" class="fy" onchange="setFY()" aria-label="ปีงบประมาณ"></select>
+</header>
+
+<main>
+<section id="p-results" class="on">
+  <div class="glass bar"><h3>🧪 ตารางบันทึกผลการตรวจ</h3><div>
+    <button class="btn r" onclick="pdf('print-results','RO_Results')">โหลด PDF</button>
+    <button class="btn" onclick="quick(-1,'C/S',MI)">＋ เพิ่มผล</button></div></div>
+  <div id="print-results" class="glass">
+    <div class="ptitle">ตารางบันทึกผลการตรวจวิเคราะห์คุณภาพน้ำ RO ประจำปีงบประมาณ <span class="fyl"></span></div>
+    <div class="tc"><table class="fx"><thead id="resHead"></thead><tbody id="resBody"><tr><td colspan="29">กำลังดึงข้อมูล...</td></tr></tbody></table></div>
+    <div class="note glass"><h4>หมายเหตุ: มาตรฐานคุณภาพน้ำ</h4>
+      <table><thead><tr><th class="l">รายการ</th><th>Bact (CFU/ml)</th><th>Act. level</th><th>Endoto (EU/ml)</th><th>Act. level</th></tr></thead>
+      <tbody><tr><td class="l">Dialysis RO</td><td>&lt;100</td><td>50</td><td>0.25</td><td>0.125</td></tr><tr><td class="l">Dialysate</td><td>&lt;100</td><td>50</td><td>0.5</td><td>0.25</td></tr></tbody></table></div>
+  </div>
+</section>
+
+<section id="p-pm">
+  <div class="glass bar"><h3>🛠 รายการบำรุงรักษา (PM)</h3><div>
+    <button class="btn r" onclick="pdf('print-pm','RO_PM')">โหลด PDF</button>
+    <button class="btn p" onclick="pmForm()">＋ บันทึก PM</button></div></div>
+  <div id="print-pm" class="glass">
+    <div class="ptitle">บันทึกการบำรุงรักษาระบบน้ำ RO ประจำปีงบประมาณ <span class="fyl"></span></div>
+    <div class="tc"><table><thead><tr><th style="width:130px">วันที่</th><th class="l">ปัญหาที่พบ</th><th class="l">การแก้ไข</th><th class="l">หมายเหตุ</th><th style="width:80px">แนบไฟล์</th></tr></thead><tbody id="pmBody"></tbody></table></div>
+  </div>
+</section>
+
+<section id="p-month">
+  <div class="glass mn"><button class="btn g" onclick="chMonth(-1)">‹</button><div style="text-align:center"><h3 id="mTitle"></h3><small style="color:var(--mut)">รายการที่ต้องดำเนินการส่งตรวจ</small></div><button class="btn g" onclick="chMonth(1)">›</button></div>
+  <div class="cards" id="mCards"></div>
+</section>
+
+<section id="p-year">
+  <div class="glass bar"><h3>🗓 แผนการส่งตรวจรายปี</h3><div>
+    <button class="btn r" onclick="pdf('print-year','RO_YearPlan')">โหลด PDF</button>
+    <button class="btn" onclick="planForm()">＋ เพิ่มจุดตรวจ</button></div></div>
+  <div id="print-year" class="glass">
+    <div class="ptitle">แผนการส่งตรวจวิเคราะห์คุณภาพน้ำ RO ประจำปีงบประมาณ <span class="fyl"></span></div>
+    <div class="tc"><table class="fx"><thead id="yHead"></thead><tbody id="yBody"></tbody></table></div>
+  </div>
+</section>
+
+<section id="p-db">
+  <div class="glass bar"><h3>🗂 ฐานข้อมูลจุดตรวจ</h3><div><button class="btn" onclick="planForm()">＋ เพิ่มจุดตรวจใหม่</button></div></div>
+  <div class="glass"><div class="tc"><table><thead><tr><th style="width:60px">No</th><th class="l">ชื่อรายการ / จุดติดตั้ง</th><th style="width:90px">จัดการ</th></tr></thead><tbody id="dbBody"></tbody></table></div></div>
+</section>
+</main>
+
+<script>
+// ===== 1) การเชื่อมต่อ: ทำงานได้ทั้งใน Apps Script และ GitHub Pages =====
+const GAS_URL = "https://script.google.com/macros/s/AKfycbz2E-kTI-sQw8nH3pMBdZOmA83sioeBlzioL9mdGUy7tDGIGIOrfpHxMykDFd9uKZbSLg/exec";
+const IN_GAS = typeof google !== 'undefined' && google.script && google.script.run;
+const api = (fn, ...a) => IN_GAS
+  ? new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...a))
+  : fetch(GAS_URL, { method: 'POST', body: JSON.stringify({ fn, args: a }) }).then(r => r.json()); // ไม่ตั้ง header เพื่อเลี่ยง CORS preflight
+const call = async (fn, ...a) => { const r = await api(fn, ...a); if (r && r.status === 'error') throw new Error(r.message); return r; };
+
+// ===== 2) ค่าคงที่และตัวช่วย =====
+const ORDER = ["Pre loop (S2)","จุดสุดท้าย (Return) S6","จุดล้างตัวกรองปกติ 1/1","จุดล้างตัวกรองปกติ 1/2","จุดล้างตัวกรองปกติ 2/1","จุดล้างตัวกรองปกติ 2/2","จุดล้างตัวกรอง Hep C 1/1","จุดล้างตัวกรอง Hep C 1/2","จุดล้างตัวกรอง Hep B 1/1","จุดล้างตัวกรอง Hep B 1/2","Dialysate FN No4 :SN 8V5AJX12","Dialysate FN No5 :SN 2SXAA906","Dialysate FN No6 :SN 4V5AYK95","Dialysate FN No7 :SN 6SXAQC55","Dialysate FN No8 :SN 6SXAPJ19","ทางจ่ายน้ำที่ 6","ทางจ่ายน้ำ 7(ICU Room 4)","ทางจ่ายน้ำ 8(ICU Room 5)","UNO 1 Portable","UNO 2 Portable","RO social Portable","AAMI (Pre loop)","อบระบบน้ำ"];
+const FM = ["ต.ค.","พ.ย.","ธ.ค.","ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย."];
+const FF = ["ตุลาคม","พฤศจิกายน","ธันวาคม","มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน"];
+const TM = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+const TF = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+let D = { plans: [], results: [], pms: [] }, FR = [], FY = 0, CFY = 0, MI = 0;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const norm = s => (s || '').toLowerCase().split(':')[0].replace(/ที่/g,'').replace(/[^a-z0-9ก-๙]/g,'');
+const sp = l => /AAMI|อบระบบ/.test(l || '');
+const has = v => (v || '').includes('◉');
+
+function monthOf(s) { for (let i = 0; i < 12; i++) if (s.includes(TM[i]) || s.includes(TF[i])) return i; return -1; }
+function fyOf(s) {
+  if (!s) return CFY; const m = monthOf(s), y = (s.match(/\d{4}/) || [])[0]; if (!y) return CFY;
+  let yr = +y; if (yr < 2500) yr += 543; return m >= 9 ? yr + 1 : yr;
+}
+function parseTh(s) {
+  const p = (s || '').split(' '); if (p.length >= 3) { let m = TM.indexOf(p[1]); if (m < 0) m = TF.indexOf(p[1]); const y = +p[2] - 543; if (m >= 0 && !isNaN(y)) return new Date(y, m, +p[0]); }
+  return new Date(0);
+}
+function fyIdx(s) {
+  let m = monthOf(s || ''); if (m < 0) { const p = (s || '').split(/[\/-]/); if (p.length >= 2 && +p[1] >= 1 && +p[1] <= 12) m = +p[1] - 1; }
+  return m < 0 ? -1 : (m >= 9 ? m - 9 : m + 3);
+}
+const thDate = iso => { const p = iso.split('-'); return `${+p[2]} ${TM[+p[1] - 1]} ${+p[0] + 543}`; };
+const b64 = f => !f ? null : new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = no; r.readAsDataURL(f); });
+
+// ===== 3) UI พื้นฐาน =====
+function nav(open) { const o = open ?? !$('sb').classList.contains('open'); $('sb').classList.toggle('open', o); $('ov').style.display = o ? 'block' : 'none'; }
+function show(p) {
+  document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === 'p-' + p));
+  document.querySelectorAll('#sb button').forEach(b => b.classList.toggle('on', b.dataset.p === p)); nav(false);
+}
+function initDate() { const d = new Date(), jm = d.getMonth(); CFY = d.getFullYear() + 543 + (jm >= 9 ? 1 : 0); FY = CFY; MI = jm >= 9 ? jm - 9 : jm + 3; }
+function yearOpts() {
+  const s = new Set([CFY]); D.results.forEach(r => s.add(fyOf(r.date))); D.pms.forEach(r => s.add(fyOf(r.date)));
+  $('fy').innerHTML = [...s].sort((a, b) => b - a).map(y => `<option value="${y}" ${y === FY ? 'selected' : ''}>${y}</option>`).join('');
+}
+function setFY() { FY = +$('fy').value; filt(); renderAll(); }
+function filt() { FR = D.results.filter(r => fyOf(r.date) === FY); }
+function sortPlans(a) {
+  const ix = l => { const i = ORDER.findIndex(o => norm(o) === norm(l)); return i < 0 ? 999 : i; };
+  return a.sort((x, y) => ix(x.Location) - ix(y.Location) || norm(x.Location).localeCompare(norm(y.Location)));
+}
+async function load() {
+  try {
+    const r = await call('fetchAllData');
+    D.plans = sortPlans(r.plans || []); D.results = r.results || []; D.pms = r.pms || [];
+    yearOpts(); filt(); renderAll();
+  } catch (e) { Swal.fire('เชื่อมต่อไม่ได้', e.message, 'error'); $('resBody').innerHTML = '<tr><td colspan="29" class="alert">เกิดข้อผิดพลาดในการดึงข้อมูล</td></tr>'; }
+}
+function renderAll() { document.querySelectorAll('.fyl').forEach(e => e.textContent = FY); renderResults(); renderYear(); renderMonth(); renderDb(); renderPM(); }
+
+// ===== 4) ตาราง =====
+function head() {
+  return `<tr><th rowspan="2">No</th><th rowspan="2" class="l">รายการ / จุดติดตั้ง</th>${FM.map(m => `<th colspan="2">${m}</th>`).join('')}<th colspan="2">รวม (Count)</th><th rowspan="2" class="ac">จัดการ</th></tr><tr>${FM.map(() => '<th>Bac</th><th>Endo</th>').join('')}<th>Bac</th><th>Endo</th></tr>`;
+}
+const eye = p => `<td class="ac"><button class="btn g" style="padding:3px 10px" onclick="view(${p.rowIndex})" aria-label="ดูสรุป">👁</button></td>`;
+const cnt = (n, c) => `<td class="tot ${n ? c : 'alert'}">${n}</td>`;
+
+function cell(x, k, i, type, m) {
+  const inner = x ? `<${x.link ? `a href="${esc(x.link)}" target="_blank"` : 'span'} class="v ${k}" title="${esc(x.date + (x.note ? '\nหมายเหตุ: ' + x.note : ''))}" onclick="event.stopPropagation()">${esc(x.resultValue)}</${x.link ? 'a' : 'span'}>${x.extraLink ? `<a class="img" href="${esc(x.extraLink)}" target="_blank" title="มีภาพแนบ" onclick="event.stopPropagation()">▣</a>` : ''}` : '<span class="add">＋</span>';
+  return `<td class="c ${k === 'e' ? 'e-col' : ''}" onclick="quick(${i},'${type}',${m})">${inner}</td>`;
+}
+
+function renderResults() {
+  $('resHead').innerHTML = head();
+  const map = {};
+  FR.forEach(r => {
+    const k = fyIdx(r.date); if (k < 0) return; const n = norm(r.location), t = /C\/S/i.test(r.type) ? 'B' : 'E';
+    map[n] ??= {}; map[n][k] ??= {}; const o = map[n][k][t];
+    if (!o || parseTh(r.date) > parseTh(o.date)) map[n][k][t] = r;
+  });
+  $('resBody').innerHTML = D.plans.map((p, i) => {
+    const n = norm(p.Location), s = sp(p.Location); let cb = 0, ce = 0, cp = 0, tds = '';
+    for (let m = 0; m < 12; m++) {
+      const b = map[n]?.[m]?.B, e = map[n]?.[m]?.E; if (b) cb++; if (e) ce++;
+      if (s) {
+        const plan = has(p.checks[m * 2]) || has(p.checks[m * 2 + 1]); if (plan) cp++;
+        const x = b || e;
+        tds += `<td colspan="2" class="c" onclick="quick(${i},'C/S',${m})">${x ? `<a class="dot" href="${esc(x.link)}" target="_blank" onclick="event.stopPropagation()">◉</a>` : plan ? '<span class="pl">◉</span>' : '<span class="add">＋</span>'}</td>`;
+      } else tds += cell(b, 'b', i, 'C/S', m) + cell(e, 'e', i, 'Endotoxin', m);
+    }
+    return `<tr><td>${esc(p.No) || '-'}</td><td class="l"><b>${esc(p.Location)}</b></td>${tds}${s ? `<td colspan="2" class="tot ${cp ? '' : 'alert'}">${cp}</td>` : cnt(cb, '') + cnt(ce, '')}${eye(p)}</tr>`;
+  }).join('') || '<tr><td colspan="29">ไม่พบข้อมูล</td></tr>';
+}
+
+function renderYear() {
+  $('yHead').innerHTML = head();
+  $('yBody').innerHTML = D.plans.map(p => {
+    const s = sp(p.Location); let cb = 0, ce = 0, tot = 0, tds = '';
+    p.checks.forEach((v, i) => { if (has(v)) { i % 2 ? ce++ : cb++; tot++; } });
+    if (s) for (let m = 0; m < 12; m++) tds += `<td colspan="2" class="c dc ${/AAMI/.test(p.Location) ? '' : 'pl'}" style="color:${/AAMI/.test(p.Location) ? '#e11d48' : '#f59e0b'}" onclick="tog(${p.rowIndex},${m * 2})">${has(p.checks[m * 2]) || has(p.checks[m * 2 + 1]) ? '◉' : ''}</td>`;
+    else for (let i = 0; i < 24; i++) tds += `<td class="c dc ${i % 2 ? 'e' : 'b'}" onclick="tog(${p.rowIndex},${i})">${has(p.checks[i]) ? '◉' : ''}</td>`;
+    return `<tr><td>${esc(p.No) || '-'}</td><td class="l"><b>${esc(p.Location)}</b></td>${tds}${s ? `<td colspan="2" class="tot ${tot ? '' : 'alert'}">${tot}</td>` : cnt(cb, '') + cnt(ce, '')}${eye(p)}</tr>`;
+  }).join('') || '<tr><td colspan="29">ไม่พบข้อมูล</td></tr>';
+}
+
+function renderDb() {
+  $('dbBody').innerHTML = D.plans.map(p => `<tr><td>${esc(p.No) || '-'}</td><td class="l"><b>${esc(p.Location)}</b></td>${eye(p)}</tr>`).join('') || '<tr><td colspan="3">ไม่มีข้อมูล</td></tr>';
+}
+
+function renderPM() {
+  const a = D.pms.filter(x => fyOf(x.date) === FY).sort((x, y) => parseTh(y.date) - parseTh(x.date));
+  $('pmBody').innerHTML = a.map(x => `<tr><td><b>${esc(x.date)}</b></td><td class="l">${esc(x.issue)}</td><td class="l">${esc(x.action)}</td><td class="l">${esc(x.note)}</td><td>${x.link ? `<a class="img" href="${esc(x.link)}" target="_blank">▣</a>` : '-'}</td></tr>`).join('') || '<tr><td colspan="5" style="padding:28px;color:var(--mut)">ยังไม่มีรายการ PM ในปีงบประมาณนี้</td></tr>';
+}
+
+function chMonth(s) { MI = (MI + s + 12) % 12; renderMonth(); }
+function renderMonth() {
+  $('mTitle').textContent = `${FF[MI]} ${MI < 3 ? CFY - 1 : CFY}`;
+  const B = [], E = [], S = [];
+  D.plans.forEach(p => {
+    const s = sp(p.Location); let tb = 0, cb = 0, te = 0, ce = 0;
+    for (let m = 0; m < 12; m++) {
+      const b = p.checks[m * 2], e = p.checks[m * 2 + 1];
+      if (s ? (has(b) || has(e)) : has(b)) { tb++; if (m <= MI) cb++; }
+      if (!s && has(e)) { te++; if (m <= MI) ce++; }
+    }
+    const b = p.checks[MI * 2], e = p.checks[MI * 2 + 1];
+    if (s && (has(b) || has(e))) S.push(`${esc(p.Location)} <small>(${cb}/${tb})</small>`);
+    if (!s && has(b)) B.push(`${esc(p.Location)} <small>(${cb}/${tb})</small>`);
+    if (!s && has(e)) E.push(`${esc(p.Location)} <small>(${ce}/${te})</small>`);
+  });
+  const card = (cls, t, a, u) => `<div class="card glass ${cls}"><h4>${t} <span class="chip">รวม ${a.length} ${u}</span></h4>${a.length ? `<ul>${a.map(x => `<li>✔ ${x}</li>`).join('')}</ul>` : '<p style="color:var(--mut);text-align:center">ไม่มีแผน</p>'}</div>`;
+  $('mCards').innerHTML = card('cb', '🦠 Bacteria', B, 'จุด') + card('ce', '🧫 Endotoxin', E, 'จุด') + card('cs', '⭐ พิเศษ', S, 'ครั้ง');
+}
+
+// ===== 5) ฟอร์มและการบันทึก =====
+const wait = t => Swal.fire({ title: t, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+async function save(fn, ...a) {
+  wait('กำลังบันทึก...');
+  try { await call(fn, ...a); await load(); Swal.fire({ icon: 'success', title: 'บันทึกสำเร็จ', timer: 1300, showConfirmButton: false }); }
+  catch (e) { Swal.fire('ผิดพลาด', e.message, 'error'); }
+}
+const FM_OPT = { showCancelButton: true, cancelButtonText: 'ยกเลิก', focusConfirm: false, confirmButtonColor: '#0f766e' };
+
+async function quick(i, type, m) {
+  const p = D.plans[i], y = FY - 543 - (m < 3 ? 1 : 0), rm = (m + 9) % 12 + 1, t = new Date();
+  const day = (t.getFullYear() === y && t.getMonth() + 1 === rm) ? t.getDate() : 1;
+  const def = `${y}-${String(rm).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  const r = await Swal.fire({ ...FM_OPT, title: 'บันทึกผลตรวจ Lab', confirmButtonText: 'อัปโหลดและบันทึก', html: `<div class="fm">
+    <label>วันที่ส่งตรวจ<input type="date" id="f_d" value="${def}"></label>
+    <label>รายการ / จุดติดตั้ง<select id="f_l">${D.plans.map(x => `<option ${p && x.Location === p.Location ? 'selected' : ''}>${esc(x.Location)}</option>`).join('')}</select></label>
+    <label>ประเภทการตรวจ<select id="f_t"><option value="C/S" ${type === 'C/S' ? 'selected' : ''}>Bacteria (C/S)</option><option value="Endotoxin" ${type !== 'C/S' ? 'selected' : ''}>Endotoxin (LAL)</option></select></label>
+    <label>ผลการตรวจ<input id="f_r" placeholder="เช่น NG, < 0.001, 1.25"></label>
+    <label>เอกสารผลตรวจ (PDF/รูปภาพ)<input type="file" id="f_m" accept="image/*,application/pdf"></label>
+    <label>หรือวางลิงก์เดิม<input type="url" id="f_u" placeholder="https://..."></label>
+    <label>หมายเหตุ<input id="f_n"></label>
+    <label>แนบภาพเพิ่มเติม<input type="file" id="f_x" accept="image/*,application/pdf"></label></div>`,
+    preConfirm: async () => {
+      if (!$('f_d').value || !$('f_r').value.trim()) return Swal.showValidationMessage('กรุณากรอกวันที่และผลการตรวจ');
+      const mf = $('f_m').files[0], xf = $('f_x').files[0];
+      return { date: thDate($('f_d').value), location: $('f_l').value, type: $('f_t').value, resultValue: $('f_r').value.trim(), link: $('f_u').value, note: $('f_n').value,
+        ...(mf && { mainFileName: mf.name, mainFileMime: mf.type, mainFileData: await b64(mf) }), ...(xf && { extraFileName: xf.name, extraFileMime: xf.type, extraFileData: await b64(xf) }) };
+    } });
+  if (r.isConfirmed) save('saveResultData', r.value);
+}
+
+async function pmForm() {
+  const t = new Date(), def = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+  const r = await Swal.fire({ ...FM_OPT, title: 'บันทึกรายการ PM', confirmButtonText: 'บันทึกรายการ PM', confirmButtonColor: '#be185d', html: `<div class="fm">
+    <label>วันที่<input type="date" id="g_d" value="${def}"></label><label>ปัญหาที่พบ<input id="g_i"></label><label>การแก้ไข<input id="g_a"></label><label>หมายเหตุ<input id="g_n"></label>
+    <label>แนบรูปภาพ / ไฟล์<input type="file" id="g_f" accept="image/*,application/pdf"></label></div>`,
+    preConfirm: async () => {
+      if (!$('g_d').value || !$('g_i').value.trim() || !$('g_a').value.trim()) return Swal.showValidationMessage('กรุณากรอกวันที่ ปัญหาที่พบ และการแก้ไข');
+      const f = $('g_f').files[0];
+      return { date: thDate($('g_d').value), issue: $('g_i').value.trim(), action: $('g_a').value.trim(), note: $('g_n').value, ...(f && { pmFileName: f.name, pmFileMime: f.type, pmFileData: await b64(f) }) };
+    } });
+  if (r.isConfirmed) save('savePMData', r.value);
+}
+
+async function planForm(p) {
+  const r = await Swal.fire({ ...FM_OPT, title: p ? 'แก้ไขจุดตรวจ' : 'เพิ่มจุดตรวจใหม่', confirmButtonText: 'บันทึกข้อมูล', html: `<div class="fm"><label>ลำดับ (No)<input id="h_n" value="${esc(p?.No)}"></label><label>รายการ / จุดติดตั้ง<input id="h_l" value="${esc(p?.Location)}"></label></div>`,
+    preConfirm: () => $('h_l').value.trim() ? { rowIndex: p?.rowIndex || '', No: $('h_n').value, Location: $('h_l').value.trim() } : Swal.showValidationMessage('กรุณากรอกชื่อรายการ') });
+  if (r.isConfirmed) save('savePlanRow', r.value);
+}
+
+async function tog(rowIndex, idx) {
+  const row = D.plans.find(r => r.rowIndex === rowIndex), add = !has(row.checks[idx]), val = add ? '◉' : '';
+  const r = await Swal.fire({ title: `ยืนยันการ${add ? 'เพิ่ม' : 'ลบ'}จุดตรวจ?`, icon: 'question', showCancelButton: true, confirmButtonText: 'ตกลง', cancelButtonText: 'ยกเลิก', confirmButtonColor: '#0f766e' });
+  if (!r.isConfirmed) return;
+  try { await call('updateCheckMark', rowIndex, idx, val); row.checks[idx] = val; renderAll(); } catch (e) { Swal.fire('ผิดพลาด', e.message, 'error'); }
+}
+
+async function view(rowIndex) {
+  const p = D.plans.find(r => r.rowIndex === rowIndex); if (!p) return;
+  const s = sp(p.Location), n = norm(p.Location); let pb = [], pe = [];
+  for (let m = 0; m < 12; m++) {
+    if (s ? (has(p.checks[m * 2]) || has(p.checks[m * 2 + 1])) : has(p.checks[m * 2])) pb.push(FM[m]);
+    if (!s && has(p.checks[m * 2 + 1])) pe.push(FM[m]);
+  }
+  const ab = FR.filter(r => norm(r.location) === n && /C\/S/i.test(r.type)).length, ae = FR.filter(r => norm(r.location) === n && /ENDO/i.test(r.type)).length;
+  const st = (plan, act) => act > plan ? '<span style="color:#e11d48">⚠ เกินแผน</span>' : act < plan ? `<span style="color:#d97706">ขาด ${plan - act}</span>` : '<span style="color:#059669">✔ ครบตามแผน</span>';
+  const blk = (t, a, m, plan, act) => `<div class="card glass" style="margin-top:10px;text-align:left"><b>${t}</b><div class="sm" style="margin:8px 0"><div>เป้า<br><b>${plan}</b></div><div>เก็บจริง<br><b>${act}</b></div></div><div>${st(plan, act)}</div><div style="margin-top:6px">${m.map(x => `<span class="chip">${x}</span>`).join('') || '<small style="color:var(--mut)">ไม่มีแผนในปีนี้</small>'}</div></div>`;
+  const body = s ? blk('⭐ แผนการดำเนินการ', pb, pb, pb.length, ab + ae) : blk('🦠 Bacteria', pb, pb, pb.length, ab) + blk('🧫 Endotoxin', pe, pe, pe.length, ae);
+  const r = await Swal.fire({ title: esc(p.Location), html: `<small style="color:var(--mut)">ลำดับที่ ${esc(p.No) || '-'} · ปีงบประมาณ ${FY}</small>${body}`, showDenyButton: true, showCancelButton: true, confirmButtonText: '✎ แก้ไข', denyButtonText: 'ลบ', cancelButtonText: 'ปิด', confirmButtonColor: '#0f766e' });
+  if (r.isConfirmed) planForm(p);
+  else if (r.isDenied) {
+    const c = await Swal.fire({ title: 'ยืนยันการลบจุดตรวจนี้?', icon: 'error', showCancelButton: true, confirmButtonText: 'ลบทิ้ง', cancelButtonText: 'ยกเลิก', confirmButtonColor: '#e11d48' });
+    if (c.isConfirmed) save('deletePlanRow', rowIndex);
+  }
+}
+
+// ===== 6) PDF: ทำสำเนากว้าง 1400px นอกกรอบจอ แล้วจับภาพ ไม่ตกขอบ ไม่ติด sticky/overflow =====
+async function pdf(id, name) {
+  let st; wait('กำลังเตรียมเอกสาร PDF...');
+  try {
+    await document.fonts.ready;
+    st = document.createElement('div'); st.className = 'pdfstage';
+    const c = $(id).cloneNode(true); c.removeAttribute('id'); st.appendChild(c);
+    st.querySelectorAll('.ac,.add').forEach(e => e.remove());
+    const t = st.querySelector('table.fx');
+    if (t) { const cg = document.createElement('colgroup'); cg.innerHTML = '<col style="width:34px"><col style="width:190px">' + '<col>'.repeat(26); t.prepend(cg); }
+    document.body.appendChild(st);
+    await new Promise(r => setTimeout(r, 350));
+    await html2pdf().set({ margin: 8, filename: `${name}_FY${FY}.pdf`, image: { type: 'jpeg', quality: .98 },
+      html2canvas: { scale: 2, useCORS: true, scrollX: 0, scrollY: 0, windowWidth: 1400, backgroundColor: '#ffffff' },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }, pagebreak: { mode: ['css', 'legacy'], avoid: 'tr' } }).from(st).save();
+    Swal.close();
+  } catch (e) { Swal.fire('ไม่สามารถสร้าง PDF ได้', String(e), 'error'); }
+  finally { st && st.remove(); }
+}
+
+initDate(); show('results'); load();
+</script>
+</body>
+</html>
