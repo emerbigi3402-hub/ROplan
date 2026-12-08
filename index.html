@@ -66,6 +66,90 @@ tbody tr:hover td{background:rgba(20,184,166,.08)}
 .pdfstage th,.pdfstage td{border:1px solid #64748b;font-size:11px;line-height:1.6;padding:4px 2px;white-space:normal;word-break:break-word;background:#fff;position:static}
 .pdfstage th{background:#e2efee;color:#0f172a}.pdfstage td.l{text-align:left;padding-left:6px}
 .pdfstage .alert{background:#ef4444;color:#fff}.pdfstage .note{margin:14px 0 0;padding:0}
+@font-face{font-family:"PSK";src:local("TH SarabunPSK"),local("THSarabunPSK");font-weight:400;size-adjust:138%}
+@font-face{font-family:"PSK";src:local("TH SarabunPSK Bold"),local("THSarabunPSK-Bold");font-weight:600 900;size-adjust:138%}
+@font-face{font-family:"PSK";src:local("TH SarabunPSK Italic"),local("THSarabunPSK-Italic");font-weight:400;font-style:italic;size-adjust:138%}
+.Lform{position:relative;box-sizing:content-box;width:196mm;height:134mm;border:.35mm solid #000;font:2.9mm/1.2 "PSK","Sarabun",Tahoma,sans-serif;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.Lform *{min-width:auto}
+.Lform .b{position:absolute;display:flex;align-items:center;white-space:nowrap}
+.Lform .b.c{justify-content:center;text-align:center}.Lform .b.r{justify-content:flex-end}
+.Lform .ln{position:absolute;border:0 solid #000}
+.Lform .h{border-top-width:.25mm}.Lform .v{border-left-width:.25mm}
+.Lform .u{text-decoration:underline;text-underline-offset:.5mm}
+.Lform .m{font-weight:700}
+.Lform .cb{display:inline-block;flex:none;width:2.3mm;height:2.3mm;border:.22mm solid #000;margin:0 .8mm 0 0;position:relative;cursor:pointer;vertical-align:middle}
+.Lform .cb.on::after{content:"";position:absolute;left:.62mm;top:-.75mm;width:.95mm;height:2.25mm;border:solid #0b2a6f;border-width:0 .5mm .5mm 0;transform:rotate(40deg)}
+@media screen{.Lform .cb:hover{background:#fff3c4}}
+.Lform .gap{display:inline-block;width:3mm;flex:none}
+.Lform .dt{flex:1 1 auto;min-width:3mm;align-self:flex-end;margin-bottom:.75mm;border-bottom:.25mm dotted #000;height:0}
+.Lform .dt.f{flex:none}
+.Lform .fill{flex:1 1 auto;align-self:stretch;display:flex;align-items:flex-end;justify-content:flex-start;border-bottom:.25mm dotted #000;margin-bottom:.6mm;padding:0 1mm;min-width:3mm}
+.Lform .v1{font-weight:700;color:#0b2a6f;line-height:1;margin-bottom:.3mm}
+.Lform .fill.fc{justify-content:center}
+.Lform .lb{font-weight:700}
+.Lform .b.bl{align-items:flex-end}.Lform .b.bl>.t{line-height:1;margin-bottom:1.15mm}
+.Lform .stk{position:absolute;left:75.7mm;top:6.6mm;width:63mm;height:17mm;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:.4mm}
+.Lform .stk[hidden]{display:none}
+.Lform .stk svg{display:block}
+.Lform .stk .bt{line-height:1;margin-top:.8mm;color:#000;white-space:nowrap}
+/* ===== ใบส่งตรวจ Lab (FM-LAB-061-07) ===== */
+.Lseg{display:flex;gap:6px}
+.Lseg .btn[aria-selected=true]{background:linear-gradient(135deg,#14b8a6,#0f766e);color:#fff}
+.Lgrid{display:grid;grid-template-columns:330px minmax(0,1fr);gap:12px;align-items:start}
+@media(max-width:980px){.Lgrid{grid-template-columns:minmax(0,1fr)}}
+.Lpanel{padding:14px;display:grid;gap:11px}
+.Lpane{display:grid;gap:11px}.Lpane[hidden]{display:none}
+.Lpanel label{display:grid;gap:3px;font-size:13px;font-weight:600}
+.Lpanel input,.Lpanel select{width:100%;padding:8px 10px;border:1px solid #cfe3e0;border-radius:10px;background:rgba(255,255,255,.85);font-size:16px;min-height:42px}
+.Lmnav{display:grid;grid-template-columns:42px 1fr 42px;gap:6px;align-items:center;text-align:center}
+.Lmnav b{font-size:18px;color:var(--teal)}.Lmnav .btn{padding:7px 0}
+.Lplist{display:grid;gap:6px}
+.Lplist label.Lpi{display:grid;grid-template-columns:22px 1fr;column-gap:8px;align-items:start;font-weight:500;font-size:14px;line-height:1.35;background:rgba(255,255,255,.7);border-radius:10px;padding:7px 10px;cursor:pointer}
+.Lplist input{width:18px;height:18px;min-height:0;margin:1px 0 0;accent-color:#0f766e}
+.Lplist small{grid-column:2;color:var(--mut);font-weight:400;font-size:12px}
+.Lwn{color:#c2410c;font-weight:700}.Lok{color:#047857;font-weight:700}
+.Linfo{font-size:13px;background:rgba(255,255,255,.7);border-radius:10px;padding:7px 10px}
+.Linfo b{font-family:Arial,sans-serif}
+.Lbig{font-size:16px;padding:11px 14px}.Lpanel .btn:disabled{opacity:.5;cursor:not-allowed}
+.Lhint{margin:0;font-size:12px;color:var(--mut)}
+.Lprev{padding:12px}
+.Lcap{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 8px;font-size:12px;color:var(--mut)}
+.Lpv{position:relative;overflow:hidden}
+.Lscaler{transform-origin:0 0;width:max-content}
+.Lsheet,.Lpage{background:#fff;color:#000;box-shadow:0 1px 2px rgba(0,0,0,.15),0 8px 22px rgba(15,118,110,.12);overflow:hidden;position:relative}
+.Lsheet.a5{width:210mm;height:147.6mm}.Lsheet.a4{width:297mm;height:209.6mm}
+.Lpage{width:210mm;height:296.8mm}.Lpage+.Lpage{margin-top:8mm}
+.Lhalf{height:148.4mm;overflow:hidden}
+@media screen{.Lhalf+.Lhalf{box-shadow:inset 0 1px 0 #d5e3e1}}
+.Linner{width:210mm;height:148mm;padding:6mm 7mm 0;transform-origin:0 0}
+.Lsheet.a4 .Linner{transform:scale(1.41428)}
+.Lempty{width:210mm;padding:28mm 10mm;text-align:center;border:2px dashed #cfe3e0;border-radius:14px;color:var(--mut);font-size:17px}
+.Lov{position:fixed;inset:0;background:rgba(16,41,46,.3);backdrop-filter:blur(3px);display:grid;place-items:center;padding:14px;z-index:60}
+.Lov[hidden]{display:none}
+.Ldlg{background:rgba(255,255,255,.94);width:min(1040px,100%);max-height:92vh;display:flex;flex-direction:column}
+.Ldlg h2{margin:0;font-size:20px;padding:16px 18px 4px;color:var(--teal)}
+.Lsub{margin:0;padding:0 18px 10px;font-size:13px;color:var(--mut)}
+.Ltbl{overflow:auto;padding:0 18px}
+.Ltbl table{width:100%;border-collapse:collapse}
+.Ltbl th,.Ltbl td{text-align:left;white-space:normal;padding:5px 6px;font-size:14px;border-right:0}
+.Ltbl input[type=text]{width:100%;font-size:16px;min-height:40px;padding:6px 8px;border:1px solid #cfe3e0;border-radius:9px;background:#fff}
+.Ltbl input.bad{border-color:#e11d48;background:#fff1f2}
+.Ltbl input[type=checkbox]{width:20px;height:20px;accent-color:#0f766e}
+.Lacts{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;padding:14px 18px}
+.Lacts div{display:flex;gap:8px;flex-wrap:wrap}
+.Lerr{color:#e11d48;font-size:13px;padding:6px 18px 0;margin:0}
+@media(max-width:700px){.Ltbl thead{display:none}.Ltbl tr{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 0;border-bottom:2px solid #cfe3e0}.Ltbl td{border:0;padding:0}.Ltbl td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mut)}}
+@media print{
+  body.lp{background:#fff!important;margin:0}
+  body.lp aside,body.lp header,body.lp #ov,body.lp .Lov,body.lp .swal2-container,body.lp main>section:not(#p-lab),body.lp #p-lab>.bar,body.lp .Lpanel,body.lp .Lcap{display:none!important}
+  body.lp main{max-width:none;margin:0;padding:0}
+  body.lp .Lgrid{display:block}
+  body.lp .Lprev{padding:0;background:none!important;border:0!important;border-radius:0;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  body.lp .Lpv{height:auto!important;overflow:visible}
+  body.lp .Lscaler{transform:none!important}
+  body.lp .Lsheet,body.lp .Lpage{box-shadow:none;margin:0!important}
+  body.lp .Lpage{break-after:page}body.lp .Lpage:last-child{break-after:auto}
+}
 </style>
 </head>
 <body>
@@ -74,6 +158,7 @@ tbody tr:hover td{background:rgba(20,184,166,.08)}
   <h2>💧 RO System</h2>
   <button data-p="results" onclick="show('results')">🧪 ตารางบันทึกผลการตรวจ</button>
   <button data-p="month" onclick="show('month')">📅 แผนส่งตรวจรายเดือน</button>
+  <button data-p="lab" onclick="show('lab')">🖨 ใบส่งตรวจ Lab</button>
   <button data-p="year" onclick="show('year')">🗓 ตารางรายปี (Year Plan)</button>
   <button data-p="db" onclick="show('db')">🗂 ฐานข้อมูลจุดตรวจ</button>
   <hr>
@@ -132,7 +217,54 @@ tbody tr:hover td{background:rgba(20,184,166,.08)}
   <div class="glass bar"><h3>🗂 ฐานข้อมูลจุดตรวจ</h3><div><button class="btn" onclick="planForm()">＋ เพิ่มจุดตรวจใหม่</button></div></div>
   <div class="glass"><div class="tc"><table><thead><tr><th style="width:60px">No</th><th class="l">ชื่อรายการ / จุดติดตั้ง</th><th style="width:90px">จัดการ</th></tr></thead><tbody id="dbBody"></tbody></table></div></div>
 </section>
+
+<section id="p-lab">
+  <div class="glass bar"><h3>🖨 ใบส่งตรวจ Lab · FM-LAB-061-07</h3>
+    <div class="Lseg" role="tablist" aria-label="รูปแบบการพิมพ์">
+      <button type="button" role="tab" class="btn g" id="LtabM" data-mode="month">ตามแผนเดือน</button>
+      <button type="button" role="tab" class="btn g" id="LtabS" data-mode="single">รายจุด</button>
+    </div></div>
+  <div class="Lgrid">
+    <div class="glass Lpanel">
+      <div class="Lpane" id="LpaneM">
+        <div class="Lmnav"><button type="button" class="btn g" id="LmPrev" aria-label="เดือนก่อน">‹</button><b id="LmLabel"></b><button type="button" class="btn g" id="LmNext" aria-label="เดือนถัดไป">›</button></div>
+        <div class="Lplist" id="LmList"></div>
+      </div>
+      <div class="Lpane" id="LpaneS" hidden>
+        <label>จุดส่งตรวจ<select id="Lpt"></select></label>
+        <div class="Linfo" id="LptInfo"></div>
+        <label>Specimen<input id="Lspec" autocomplete="off"></label>
+        <label>ขนาดกระดาษ<select id="Lpaper"><option value="a5">A5 แนวนอน (เท่าใบจริง)</option><option value="a4">A4 แนวนอน (ขยาย)</option></select></label>
+      </div>
+      <label>วันที่เก็บ<input type="date" id="Ldt"></label>
+      <label>ผู้ส่งตรวจ<input id="Lreq" placeholder="เช่น พ.ชื่อ-สกุล" autocomplete="off"></label>
+      <button class="btn Lbig" id="Lprint" type="button">🖨 พิมพ์ / บันทึก PDF</button>
+      <button class="btn g" id="Lmanage" type="button">จัดการรายชื่อจุดส่งตรวจ</button>
+      <p class="Lhint" id="Lconn"></p>
+    </div>
+    <div class="glass Lprev">
+      <p class="Lcap"><span>ตัวอย่างก่อนพิมพ์ · คลิก □ บนใบเพื่อติ๊ก</span><span id="LpvSize"></span></p>
+      <div class="Lpv" id="Lpv"><div class="Lscaler" id="Lscaler"><div id="Larea"></div></div></div>
+    </div>
+  </div>
+</section>
 </main>
+<div class="Lov" id="Lov" hidden>
+  <div class="Ldlg glass" role="dialog" aria-modal="true" aria-labelledby="LdlgT">
+    <h2 id="LdlgT">รายชื่อจุดส่งตรวจ</h2>
+    <p class="Lsub">ชื่อจุดต้องตรงกับแผนรายปี · บาร์โค้ดใช้ได้เฉพาะอักษรอังกฤษ ตัวเลข และเครื่องหมาย</p>
+    <div class="Ltbl"><table>
+      <thead><tr><th>กลุ่ม</th><th>ชื่อจุดส่งตรวจ</th><th>Specimen</th><th>ข้อความบาร์โค้ด</th><th>ยืนยันแล้ว</th><th></th></tr></thead>
+      <tbody id="Ltb"></tbody>
+    </table></div>
+    <p class="Lerr" id="Lerr" hidden></p>
+    <div class="Lacts">
+      <div><button class="btn g" id="Ladd" type="button">＋ เพิ่มจุดส่งตรวจ</button></div>
+      <div><button class="btn g" id="Lcancel" type="button">ยกเลิก</button><button class="btn" id="Lsave" type="button">บันทึกลงชีต</button></div>
+    </div>
+  </div>
+</div>
+<style id="LpageRule"></style>
 
 <script>
 // ===== 1) การเชื่อมต่อ: ทำงานได้ทั้งใน Apps Script และ GitHub Pages =====
@@ -179,6 +311,7 @@ function nav(open) { const o = open ?? !$('sb').classList.contains('open'); $('s
 function show(p) {
   document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === 'p-' + p));
   document.querySelectorAll('#sb button').forEach(b => b.classList.toggle('on', b.dataset.p === p)); nav(false);
+  if (p === 'lab' && typeof LAB !== 'undefined') LAB.open();
 }
 function initDate() { const d = new Date(), jm = d.getMonth(); CFY = d.getFullYear() + 543 + (jm >= 9 ? 1 : 0); FY = CFY; MI = jm >= 9 ? jm - 9 : jm + 3; }
 function yearOpts() {
@@ -198,7 +331,7 @@ async function load() {
     yearOpts(); filt(); renderAll();
   } catch (e) { Swal.fire('เชื่อมต่อไม่ได้', e.message, 'error'); $('resBody').innerHTML = '<tr><td colspan="29" class="alert">เกิดข้อผิดพลาดในการดึงข้อมูล</td></tr>'; }
 }
-function renderAll() { document.querySelectorAll('.fyl').forEach(e => e.textContent = FY); renderResults(); renderYear(); renderMonth(); renderDb(); renderPM(); }
+function renderAll() { document.querySelectorAll('.fyl').forEach(e => e.textContent = FY); renderResults(); renderYear(); renderMonth(); renderDb(); renderPM(); if (typeof LAB !== 'undefined') LAB.refresh(); }
 
 // ===== 4) ตาราง =====
 function head() {
@@ -270,8 +403,9 @@ function renderMonth() {
     if (!s && has(b)) B.push(`${esc(p.Location)} <small>(${cb}/${tb})</small>`);
     if (!s && has(e)) E.push(`${esc(p.Location)} <small>(${ce}/${te})</small>`);
   });
-  const card = (cls, t, a, u) => `<div class="card glass ${cls}"><h4>${t} <span class="chip">รวม ${a.length} ${u}</span></h4>${a.length ? `<ul>${a.map(x => `<li>✔ ${x}</li>`).join('')}</ul>` : '<p style="color:var(--mut);text-align:center">ไม่มีแผน</p>'}</div>`;
-  $('mCards').innerHTML = card('cb', '🦠 Bacteria', B, 'จุด') + card('ce', '🧫 Endotoxin', E, 'จุด') + card('cs', '⭐ พิเศษ', S, 'ครั้ง');
+  const card = (cls, t, a, u, x = '') => `<div class="card glass ${cls}"><h4>${t} <span class="chip">รวม ${a.length} ${u}</span>${x}</h4>${a.length ? `<ul>${a.map(x => `<li>✔ ${x}</li>`).join('')}</ul>` : '<p style="color:var(--mut);text-align:center">ไม่มีแผน</p>'}</div>`;
+  const labBtn = B.length ? '<button class="btn" style="float:right;padding:4px 12px" onclick="LAB.openMonth()">🖨 พิมพ์ใบส่ง Lab</button>' : '';
+  $('mCards').innerHTML = card('cb', '🦠 Bacteria', B, 'จุด', labBtn) + card('ce', '🧫 Endotoxin', E, 'จุด') + card('cs', '⭐ พิเศษ', S, 'ครั้ง');
 }
 
 // ===== 5) ฟอร์มและการบันทึก =====
@@ -378,6 +512,350 @@ async function pdf(id, name, one) {
 }
 
 initDate(); show('results'); load();
+</script>
+<script>
+// ===== 7) ใบส่งตรวจ Lab (FM-LAB-061-07): พิมพ์ตามแผน C/S รายเดือน (A4 แผ่นละ 2 ใบ) หรือรายจุด =====
+const LAB = (() => {
+  'use strict';
+  const G_RO = 'จุดในระบบน้ำ RO', G_HD = 'เครื่องไตเทียม', G_PT = 'RO เคลื่อนที่ (Portable)';
+  // ใช้เมื่อยังดึงชีต "จุดส่งตรวจ" ไม่ได้ (ยังไม่ได้อัปเดต Code.gs)
+  const DEFAULT_POINTS = [
+    ['Pre loop (S2)', 'น้ำ RO', 'Pre loop S2', G_RO, 0], ['จุดสุดท้าย (Return) S6', 'น้ำ RO', 'Return S6', G_RO, 0],
+    ['จุดล้างตัวกรองปกติ 1/1', 'น้ำ RO', 'Filter 1/1', G_RO, 0], ['จุดล้างตัวกรองปกติ 1/2', 'น้ำ RO', 'Filter 1/2', G_RO, 0],
+    ['จุดล้างตัวกรองปกติ 2/1', 'น้ำ RO', 'Filter 2/1', G_RO, 0], ['จุดล้างตัวกรองปกติ 2/2', 'น้ำ RO', 'Filter 2/2', G_RO, 0],
+    ['จุดล้างตัวกรอง Hep C 1/1', 'น้ำ RO', 'Filter Hep C 1/1', G_RO, 0], ['จุดล้างตัวกรอง Hep C 1/2', 'น้ำ RO', 'Filter Hep C 1/2', G_RO, 0],
+    ['จุดล้างตัวกรอง Hep B 1/1', 'น้ำ RO', 'Filter Hep B 1/1', G_RO, 0], ['จุดล้างตัวกรอง Hep B 1/2', 'น้ำ RO', 'Filter Hep B 1/2', G_RO, 0],
+    ['Dialysate FN No4 :SN 8V5AJX12', 'Dialysate', 'Dialysate FN No4 :SN 8V5AJX12', G_HD, 1], ['Dialysate FN No5 :SN 2SXAA906', 'Dialysate', 'Dialysate FN No5 :SN 2SXAA906', G_HD, 1],
+    ['Dialysate FN No6 :SN 4V5AYK95', 'Dialysate', 'Dialysate FN No6 :SN 4V5AYK95', G_HD, 1], ['Dialysate FN No7 :SN 6SXAQC55', 'Dialysate', 'Dialysate FN No7 :SN 6SXAQC55', G_HD, 1],
+    ['Dialysate FN No8 :SN 6SXAPJ19', 'Dialysate', 'Dialysate FN No8 :SN 6SXAPJ19', G_HD, 1],
+    ['ทางจ่ายน้ำ 7(ICU Room 5)', 'น้ำ RO', 'Outlet 7 ICU Room 5', G_RO, 0], ['ทางจ่ายน้ำ 8(ICU Room 4)', 'น้ำ RO', 'Outlet 8 ICU Room 4', G_RO, 0],
+    ['UNO 1 Portable', 'น้ำ RO', 'UNO 1 Portable', G_PT, 0], ['UNO 2 Portable', 'น้ำ RO', 'UNO 2 Portable', G_PT, 0],
+    ['RO social Portable', 'น้ำ RO', 'Portable Socail', G_PT, 1]
+  ].map(r => ({n: r[0], s: r[1], b: r[2], g: r[3], ok: !!r[4]}));
+
+  const el = id => document.getElementById(id);
+  const ex = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const nm = s => String(s ?? '').replace(/\s+/g, ' ').trim();
+  const store = {
+    get(k){ try{ return JSON.parse(localStorage.getItem('lab061_'+k)); }catch(e){ return null; } },
+    set(k,v){ try{ localStorage.setItem('lab061_'+k, JSON.stringify(v)); }catch(e){} }
+  };
+  const clone = a => a.map(p => ({...p}));
+  const thaiDate = v => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ''); return m ? `${+m[3]} ${TM[+m[2] - 1]} ${String((+m[1] + 543) % 100).padStart(2, '0')}` : ''; };
+  const now = new Date();
+  const todayISO = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+  let pts = clone(DEFAULT_POINTS), conn = 'load', ready = false;
+  let mode = store.get('mode') === 'single' ? 'single' : 'month';
+  const ym = {y: now.getFullYear(), m: now.getMonth() + 1};
+  const excluded = new Set(), monthTicks = new Map(), singleTicks = new Set(['c0']);
+
+  /* ----- Code 128 (ชุด B + ชุด C สำหรับตัวเลขยาว) ----- */
+  const C128 = ["212222","222122","222221","121223","121322","131222","122213","122312","132212","221213","221312","231212","112232","122132","122231","113222","123122","123221","223211","221132","221231","213212","223112","312131","311222","321122","321221","312212","322112","322211","212123","212321","232121","111323","131123","131321","112313","132113","132311","211313","231113","231311","112133","112331","132131","113123","113321","133121","313121","211331","231131","213113","213311","213131","311123","311321","331121","312113","312311","332111","314111","221411","431111","111224","111422","121124","121421","141122","141221","112214","112412","122114","122411","142112","142211","241211","221114","413111","241112","134111","111242","121142","121241","114212","124112","124211","411212","421112","421211","212141","214121","412121","111143","111341","131141","114113","114311","411113","411311","113141","114131","311141","411131","211412","211214","211232","2331112"];
+  const badChar = s => [...s].find(ch => { const c = ch.charCodeAt(0); return c < 32 || c > 126; });
+  function code128(s){
+    if (!s || badChar(s) !== undefined) return null;
+    const dig = i => i < s.length && s.charCodeAt(i) >= 48 && s.charCodeAt(i) <= 57;
+    const run = i => { let j = i; while (dig(j)) j++; return j - i; };
+    const v = []; let set, i = 0;
+    const r0 = run(0);
+    if (r0 >= 4 || (r0 === 2 && s.length === 2)) { set = 'C'; v.push(105); } else { set = 'B'; v.push(104); }
+    while (i < s.length) {
+      if (set === 'C') {
+        if (run(i) >= 2) { v.push(+s.substr(i, 2)); i += 2; }
+        else { v.push(100); set = 'B'; }
+      } else {
+        let r = run(i);
+        if (r >= 6 || (r >= 4 && i + r === s.length)) {
+          if (r % 2) { v.push(s.charCodeAt(i) - 32); i++; }
+          v.push(99); set = 'C';
+        } else { v.push(s.charCodeAt(i) - 32); i++; }
+      }
+    }
+    let sum = v[0]; for (let k = 1; k < v.length; k++) sum += k * v[k];
+    v.push(sum % 103, 106);
+    return v;
+  }
+  // ความกว้างแท่งเล็กสุด (X) ลงตัวกับจุดของเครื่องพิมพ์ 600/300 dpi: 0.254 = 6/3 จุด, 0.2117 = 5 จุด, 0.1693 = 4/2 จุด
+  function barcodeSVG(text, heightMM){
+    const vals = code128(text); if (!vals) return null;
+    const w = vals.map(x => C128[x]).join('').split('').map(Number);
+    const N = w.reduce((a, b) => a + b, 0), widthMM = 63;
+    const X = [0.254, 0.2117, 0.1693].find(x => (N + 18) * x <= widthMM) || widthMM / (N + 18);
+    const total = widthMM / X, q = (total - N) / 2;
+    let x = q, rects = '';
+    w.forEach((m, k) => { if (k % 2 === 0) rects += `<rect x="${x.toFixed(3)}" y="0" width="${m}" height="10"/>`; x += m; });
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${widthMM}mm" height="${heightMM}mm" viewBox="0 0 ${total.toFixed(3)} 10" preserveAspectRatio="none" shape-rendering="crispEdges" fill="#000">${rects}</svg>`;
+  }
+
+  /* ----- วาดใบแลป (หน่วย mm, กรอบ 196 × 134) ----- */
+  const B = (x, y, w, h, html, cls = '') => `<div class="b ${cls}" style="left:${x}mm;top:${y}mm;width:${w}mm;height:${h}mm">${html}</div>`;
+  const H = (x1, x2, y) => `<div class="ln h" style="left:${x1}mm;top:${y}mm;width:${x2 - x1}mm"></div>`;
+  const V = (x, y1, y2) => `<div class="ln v" style="left:${x}mm;top:${y1}mm;height:${y2 - y1}mm"></div>`;
+  const cb = k => `<span class="cb" data-k="${k}" role="checkbox" tabindex="0" aria-checked="false"></span>`;
+  const dt = w => w ? `<span class="dt f" style="width:${w}mm"></span>` : '<span class="dt"></span>';
+  const XL = 75.4, XB = 139, W = 196, YH = 24, YB = 92;
+  function buildForm(){
+    let o = '';
+    o += V(XL, 0, YB) + H(0, W, YH) + H(0, W, YB) + V(XB, YB, 134);
+    // หัวกระดาษ: ซ้าย ชื่อแล็บ + Specimen / กลาง วันที่ + บาร์โค้ด / ขวา รหัสฟอร์ม + LAB No.
+    o += B(1.5, .8, 73, 4.6, '<span class="u">MICROBIOLOGY LABORATORY, BIDI</span>', 'm');
+    o += B(1.5, 5.4, 73, 4.6, 'Tel. 0-2590-3567-8');
+    o += B(1.5, 13.4, 72.4, 7.6, '<span class="lb t">Specimen</span>&nbsp;&nbsp;<span class="fill"><span class="v1 fSpec"></span></span>', 'bl');
+    o += B(XL + 1.2, .4, 42, 5.8, '<span class="t">DATE.</span>&nbsp;<span class="fill"><span class="v1 fDate"></span></span>', 'bl');
+    o += '<div class="stk"></div>';
+    o += B(XB, .4, W - XB - 1.5, 4.6, 'FM-LAB-061-07', 'r m');
+    o += H(XB, W, 5) + V(XB, 5, YH);
+    o += B(XB, 5, W - XB, YH - 5, 'LAB No. (barcode label)', 'c');
+    // ซ้าย: Bacterial Antigen + Primary Report
+    o += B(1.5, YH + .6, 60, 4.4, 'Bacterial Antigen (CSF):', 'm');
+    const ag = [['36008', '<i>S. pneumoniae</i>&nbsp;Ag (250.-)', 1], ['36009', '<i>Streptococcus</i>&nbsp;gr. B Ag (250.-)', 1], ['36010', '<i>N.meningitidis</i>&nbsp;ACYW Ag (250.-)', 1], ['36011', '<i>N.mening B/ E.coli K1</i>&nbsp;Ag (250.-)', 1], ['36013', '<i>H.influenza</i>&nbsp;type B Ag (200.-)', 1], ['36021', 'Bacterial Antigen Panels (CSF)&nbsp;&nbsp;(800.-)', 0]];
+    ag.forEach((a, i) => {
+      const y = YH + 5 + 4.5 * i;
+      o += B(1.5, y, 8.7, 4.5, a[0]) + B(10.2, y, a[2] ? 45.8 : 64.6, 4.5, cb('a' + a[0]) + a[1]);
+      if (a[2]) o += B(56.4, y, 9.4, 4.5, cb('a' + a[0] + 'n') + 'Neg') + B(66, y, 9, 4.5, cb('a' + a[0] + 'p') + 'Pos');
+    });
+    o += H(0, XL, 57);
+    o += B(1.5, 57.6, 72.5, 5, 'Primary Report :&nbsp;' + dt());
+    for (let k = 1; k <= 5; k++) o += B(1.5, 57.6 + 5.6 * k, 72.5, 5, dt());
+    // ขวา: รายการตรวจ 15 แถว
+    const NF = 'nf', NG = 'ng';
+    const tests = [['35001', 'AFB (60.-)', NF], ['35003', 'India Ink (60.-)', NF], ['35004', 'KOH (60.-) ตำแหน่ง&nbsp;' + dt(), NF], ['35005', 'Modified AFB (70.-)', NF], ['35006', 'Microsporidia, special stain (120.-)', NF], ['35007', 'Wet smear (60.-)', NF, 'Fungus'], ['', '', NF, '<i>Trichomonas&nbsp;&nbsp;vaginalis</i>'], ['', '', NF, 'Clue cells'], ['35008', 'Scabies (60.-)', NF], ['31303', 'PCP, special stain (150.-)', NF], ['31503', "Wright's stain (80.-)", NF], ['31503', "Tzanck's smear (80.-)", NF], ['36101', 'Cryptococcus Ag (270.-)', 'cry'], ['36015', 'H.pylori Ag (300.-)', NG], ['36017', 'Clostridium difficile Toxin A&amp;B (500.-)', NG]];
+    tests.forEach((t, i) => {
+      const y = YH + .4 + 4.5 * i, h = 4.5, k = 't' + i;
+      if (t[0]) o += B(XL + .6, y, 9.2, h, t[0]) + B(85.4, y, t[2] === 'cry' ? 33.8 : t[3] ? 23 : 53.4, h, cb(k) + t[1]);
+      if (t[3]) o += B(108.5, y, 29.8, h, t[3], 'c');
+      if (t[2] === 'cry') o += B(119.4, y, 19.4, h, cb(k + 'n') + 'Negative');
+      o += B(XB + .4, y, 18.6, h, cb(k + 'a') + (t[2] === NF ? 'Not found' : t[2] === NG ? 'Negative' : 'Positive'));
+      o += B(158.4, y, 37, h, cb(k + 'b') + (t[2] === 'cry' ? 'Positive titer' : 'Positive') + dt());
+    });
+    // ล่างซ้าย: CULTURE
+    o += B(1.5, YB + 1.2, 17.2, 5, 'CULTURE :', 'm');
+    const cl = [['35101', 'Aerobic Bacteria (250.-)', 1], ['35102', 'Anaerobic Bacteria (300.-)', 1], ['35105', 'Hemoculture for Bacteria (300.-)', 1], ['35105', 'Hemoculture for Fungus (300.-)', 1], ['35106', 'H.pylori culture (400.-)', 0]];
+    const cr = [['35107', 'Fungus culture (300.-)'], ['35108', 'MIC (150.-)'], ['35103', 'TB culture (200.-)'], ['36036', 'TB DST (250.-)'], ['', 'อื่นๆ (ระบุ)' + dt()]];
+    cl.forEach((c, i) => {
+      const y = YB + 1.2 + 5 * i;
+      o += B(19.2, y, 8.8, 5, c[0]) + B(28.2, y, 46.6, 5, (c[2] ? cb('c' + i) : '<span class="gap" style="width:3.1mm"></span>') + c[1]);
+      o += (cr[i][0] ? B(XL + .6, y, 9.2, 5, cr[i][0]) : '') + B(85.4, y, 53, 5, cb('d' + i) + cr[i][1]);
+    });
+    // ล่างขวา: ผู้ส่งตรวจ (พร้อมเบอร์ติดต่อ) / ผู้รับสิ่งส่งตรวจ
+    o += B(XB + 2.5, YB + 2.4, 52, 5, 'ผู้ส่งตรวจ', 'm');
+    o += B(XB + 2.5, YB + 7.4, 52, 6.4, '<span class="fill fc"><span class="v1 fReq"></span></span>');
+    o += B(XB + 2.5, YB + 14.4, 52, 5, 'โทร 3628&nbsp;&nbsp;หน่วยไตเทียม ตึก 4 ชั้น 2', 'c');
+    o += H(XB, W, YB + 21);
+    o += B(XB + 2.5, YB + 23.4, 52, 5, 'ผู้รับสิ่งส่งตรวจ', 'm');
+    o += B(XB + 2.5, YB + 29.4, 52, 6.4, '<span class="fill"></span>');
+    return o;
+  }
+  const FORM_HTML = buildForm();
+
+  function makeForm(d, ticks){
+    const f = document.createElement('div');
+    f.className = 'Lform'; f.innerHTML = FORM_HTML; f._ticks = ticks;
+    f.querySelector('.fSpec').textContent = d.spec || '';
+    f.querySelector('.fDate').textContent = d.date || '';
+    f.querySelector('.fReq').textContent = d.req || '';
+    const stk = f.querySelector('.stk'), svg = barcodeSVG(d.b, 10.6);
+    if (svg) { stk.innerHTML = svg + '<div class="bt"></div>'; stk.querySelector('.bt').textContent = d.b; }
+    else stk.hidden = true;
+    f.querySelectorAll('.cb').forEach(c => { const a = ticks.has(c.dataset.k); c.classList.toggle('on', a); c.setAttribute('aria-checked', a); });
+    return f;
+  }
+  // ตัวอักษรขนาดเดียวทั้งใบ: ถ้ามีช่องใดยาวเกินกรอบ จะย่อทั้งใบพร้อมกัน
+  function fitForm(f){
+    let mm = 2.9; f.style.fontSize = mm + 'mm';
+    for (let n = 0; n < 6; n++) {
+      let r = 1;
+      f.querySelectorAll('.b, .stk .bt').forEach(e => { if (e.scrollWidth > e.clientWidth + .5) r = Math.min(r, e.clientWidth / e.scrollWidth); });
+      if (r >= 1) break;
+      mm *= Math.max(.7, r * .99); f.style.fontSize = mm + 'mm';
+    }
+  }
+
+  /* ----- จุดส่งตรวจ + แผนจากตารางรายปี (D.plans) ----- */
+  const groupOf = n => /dialysate/i.test(n) ? G_HD : /portable/i.test(n) ? G_PT : G_RO;
+  function pointFor(name){
+    const k = nm(name);
+    return pts.find(p => nm(p.n) === k) || {n: k, s: /dialysate/i.test(k) ? 'Dialysate' : 'น้ำ RO', b: /^[\x20-\x7E]+$/.test(k) ? k : '', g: groupOf(k), ok: false};
+  }
+  const monthPoints = () => { const i = (ym.m + 2) % 12; return (D.plans || []).filter(p => !sp(p.Location) && has((p.checks || [])[i * 2])).map(p => pointFor(p.Location)); };
+  const cur = () => pts[+el('Lpt').value] || pts[0];
+  const mark = p => !code128(p.b) ? ' <span class="Lwn" title="ไม่มีบาร์โค้ด">⚠</span>' : p.ok ? '' : ' <span class="Lwn" title="ยังไม่ยืนยันบาร์โค้ด">⚠</span>';
+  const visible = () => el('p-lab').classList.contains('on');
+
+  function renderSelect(){
+    const sel = el('Lpt'), keep = store.get('lastName') || (pts[0] && pts[0].n);
+    sel.innerHTML = '';
+    const groups = new Map();
+    pts.forEach((p, i) => { const g = p.g || 'อื่นๆ'; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(i); });
+    groups.forEach((idx, g) => {
+      const og = document.createElement('optgroup'); og.label = g;
+      idx.forEach(i => { const op = document.createElement('option'); op.value = i; op.textContent = pts[i].n; og.appendChild(op); });
+      sel.appendChild(og);
+    });
+    sel.value = String(Math.max(0, pts.findIndex(p => p.n === keep)));
+  }
+  function renderPanel(){
+    el('LtabM').setAttribute('aria-selected', mode === 'month'); el('LtabS').setAttribute('aria-selected', mode === 'single');
+    el('LpaneM').hidden = mode !== 'month'; el('LpaneS').hidden = mode !== 'single';
+    el('LmLabel').textContent = `${TF[ym.m - 1]} ${ym.y + 543}`;
+    const list = monthPoints();
+    el('LmList').innerHTML = list.length
+      ? list.map(p => `<label class="Lpi"><input type="checkbox" data-n="${ex(p.n)}" ${excluded.has(p.n) ? '' : 'checked'}><span>${ex(p.n)}${mark(p)}</span><small>${ex(p.s)}</small></label>`).join('')
+      : `<p class="Lhint">${(D.plans || []).length ? 'ไม่มีแผนส่ง C/S เดือนนี้' : 'กำลังดึงแผน...'}</p>`;
+    const p = cur(), info = el('LptInfo');
+    info.innerHTML = code128(p.b) ? `บาร์โค้ด: <b></b> ${p.ok ? '<span class="Lok">✓</span>' : '<span class="Lwn">⚠ ยังไม่ยืนยัน</span>'}` : '<span class="Lwn">⚠ ไม่มีบาร์โค้ด</span>';
+    const b = info.querySelector('b'); if (b) b.textContent = p.b;
+    el('Lconn').textContent = {load: 'กำลังโหลดรายชื่อจุด...', live: '● รายชื่อจุดจากชีต "จุดส่งตรวจ"', off: '● ยังดึงชีต "จุดส่งตรวจ" ไม่ได้ ใช้รายชื่อตั้งต้น'}[conn];
+  }
+  function renderPreview(){
+    const area = el('Larea'); area.innerHTML = '';
+    const date = thaiDate(el('Ldt').value), req = el('Lreq').value.trim(), forms = [];
+    let n = 0;
+    if (mode === 'month') {
+      const list = monthPoints().filter(p => !excluded.has(p.n)); n = list.length;
+      for (let i = 0; i < list.length; i += 2) {
+        const page = document.createElement('div'); page.className = 'Lpage';
+        list.slice(i, i + 2).forEach(p => {
+          if (!monthTicks.has(p.n)) monthTicks.set(p.n, new Set(['c0']));
+          const half = document.createElement('div'), inner = document.createElement('div');
+          half.className = 'Lhalf'; inner.className = 'Linner';
+          const f = makeForm({spec: p.s, date, req, b: p.b}, monthTicks.get(p.n));
+          inner.appendChild(f); half.appendChild(inner); page.appendChild(half); forms.push(f);
+        });
+        area.appendChild(page);
+      }
+      if (!n) area.innerHTML = '<div class="Lempty">ไม่มีใบที่จะพิมพ์</div>';
+      el('LpvSize').textContent = n ? `A4 · ${n} ใบ · ${Math.ceil(n / 2)} แผ่น` : '';
+      el('Lprint').textContent = n ? `🖨 พิมพ์ / บันทึก PDF (${n} ใบ)` : '🖨 พิมพ์ / บันทึก PDF';
+    } else {
+      const p = cur(), paper = el('Lpaper').value; n = 1;
+      const sheet = document.createElement('div'), inner = document.createElement('div');
+      sheet.className = 'Lsheet ' + paper; inner.className = 'Linner';
+      const f = makeForm({spec: el('Lspec').value, date, req, b: p.b}, singleTicks);
+      inner.appendChild(f); sheet.appendChild(inner); area.appendChild(sheet); forms.push(f);
+      el('LpvSize').textContent = paper === 'a4' ? 'A4 แนวนอน' : 'A5 แนวนอน';
+      el('Lprint').textContent = '🖨 พิมพ์ / บันทึก PDF';
+    }
+    el('Lprint').disabled = !n;
+    forms.forEach(fitForm);
+    fitPreview();
+  }
+  function fitPreview(){
+    const pv = el('Lpv'), area = el('Larea');
+    if (!pv.clientWidth || !area.offsetWidth) return;
+    const k = Math.min(mode === 'month' ? 1 : 1.25, pv.clientWidth / area.offsetWidth);
+    el('Lscaler').style.transform = `scale(${k})`;
+    pv.style.height = (area.offsetHeight * k) + 'px';
+  }
+  let raf = 0;
+  function refresh(){ if (!ready || !visible()) return; cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { renderPanel(); renderPreview(); }); }
+
+  async function loadPoints(){
+    try {
+      const r = await call('getLabData');
+      if (Array.isArray(r.points) && r.points.length) pts = r.points.map(p => ({n: nm(p.n), s: p.s || '', b: nm(p.b), g: p.g || '', ok: !!p.ok}));
+      conn = 'live'; store.set('pts', pts);
+    } catch (e) {
+      const c = store.get('pts'); if (Array.isArray(c) && c.length) pts = c;
+      conn = 'off';
+    }
+    renderSelect(); el('Lspec').value = cur().s || ''; refresh();
+  }
+
+  function doPrint(){
+    el('LpageRule').textContent = mode === 'month' ? '@page{size:A4 portrait;margin:0}' : `@page{size:${el('Lpaper').value === 'a4' ? 'A4' : 'A5'} landscape;margin:0}`;
+    const old = document.title;
+    document.title = mode === 'month' ? `ใบส่งตรวจ CS ${TF[ym.m - 1]} ${ym.y + 543}` : `ใบส่งตรวจ ${cur().n}`;
+    document.body.classList.add('lp');
+    let done = false;
+    const end = () => { if (done) return; done = true; document.body.classList.remove('lp'); el('LpageRule').textContent = ''; document.title = old; window.removeEventListener('afterprint', end); };
+    window.addEventListener('afterprint', end);
+    try { window.print(); } catch (e) { end(); }
+    setTimeout(end, 4000);
+  }
+
+  /* ----- จัดการรายชื่อ (บันทึกลงชีต "จุดส่งตรวจ") ----- */
+  let draft = [];
+  function drawRows(){
+    el('Ltb').innerHTML = draft.map((p, i) => `<tr>
+      <td data-l="กลุ่ม"><input type="text" data-i="${i}" data-f="g" value="${ex(p.g)}"></td>
+      <td data-l="ชื่อจุดส่งตรวจ"><input type="text" data-i="${i}" data-f="n" value="${ex(p.n)}"></td>
+      <td data-l="Specimen"><input type="text" data-i="${i}" data-f="s" value="${ex(p.s)}"></td>
+      <td data-l="ข้อความบาร์โค้ด"><input type="text" data-i="${i}" data-f="b" value="${ex(p.b)}" class="${code128(p.b) ? '' : 'bad'}" spellcheck="false"></td>
+      <td data-l="ยืนยันแล้ว"><input type="checkbox" data-i="${i}" data-f="ok" ${p.ok ? 'checked' : ''} aria-label="ยืนยันแล้ว"></td>
+      <td data-l=""><button class="btn r" type="button" data-del="${i}">ลบ</button></td></tr>`).join('');
+  }
+  const showErr = t => { el('Lerr').textContent = t; el('Lerr').hidden = !t; };
+  function openEditor(){ draft = clone(pts); showErr(''); drawRows(); el('Lov').hidden = false; el('Ltb').querySelector('input')?.focus(); }
+  function closeEditor(){ el('Lov').hidden = true; el('Lmanage').focus(); }
+
+  /* ----- ผูกปุ่ม ----- */
+  function init(){
+    el('Ldt').value = todayISO;
+    el('Lreq').value = store.get('req') || '';
+    el('Lpaper').value = store.get('paper') === 'a4' ? 'a4' : 'a5';
+    renderSelect(); el('Lspec').value = cur().s || '';
+    document.querySelectorAll('.Lseg .btn').forEach(b => b.addEventListener('click', () => { mode = b.dataset.mode; store.set('mode', mode); refresh(); }));
+    const shiftMonth = d => { ym.m += d; if (ym.m < 1) { ym.m = 12; ym.y--; } if (ym.m > 12) { ym.m = 1; ym.y++; } excluded.clear(); refresh(); };
+    el('LmPrev').addEventListener('click', () => shiftMonth(-1));
+    el('LmNext').addEventListener('click', () => shiftMonth(1));
+    el('LmList').addEventListener('change', e => { const n = e.target.dataset.n; if (n == null) return; e.target.checked ? excluded.delete(n) : excluded.add(n); refresh(); });
+    el('Lpt').addEventListener('change', () => { el('Lspec').value = cur().s || ''; store.set('lastName', cur().n); refresh(); });
+    el('Lspec').addEventListener('input', refresh); el('Ldt').addEventListener('input', refresh);
+    el('Lreq').addEventListener('input', () => { store.set('req', el('Lreq').value); refresh(); });
+    el('Lpaper').addEventListener('change', () => { store.set('paper', el('Lpaper').value); refresh(); });
+    el('Lprint').addEventListener('click', doPrint);
+    const toggle = c => {
+      const f = c.closest('.Lform'), k = c.dataset.k;
+      f._ticks.has(k) ? f._ticks.delete(k) : f._ticks.add(k);
+      const a = f._ticks.has(k); c.classList.toggle('on', a); c.setAttribute('aria-checked', a);
+    };
+    el('Larea').addEventListener('click', e => { const c = e.target.closest('.cb'); if (c) toggle(c); });
+    el('Larea').addEventListener('keydown', e => { const c = e.target.closest('.cb'); if (c && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); toggle(c); } });
+    el('Lmanage').addEventListener('click', openEditor);
+    el('Lcancel').addEventListener('click', closeEditor);
+    el('Lov').addEventListener('keydown', e => { if (e.key === 'Escape') closeEditor(); });
+    el('Ltb').addEventListener('input', e => {
+      const t = e.target, i = +t.dataset.i, f = t.dataset.f; if (!f) return;
+      draft[i][f] = f === 'ok' ? t.checked : t.value;
+      if (f === 'b') t.classList.toggle('bad', !code128(t.value));
+    });
+    el('Ltb').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (b) { draft.splice(+b.dataset.del, 1); drawRows(); } });
+    el('Ladd').addEventListener('click', () => { draft.push({g: draft.at(-1)?.g || '', n: '', s: 'น้ำ RO', b: '', ok: false}); drawRows(); el('Ltb').querySelector('tr:last-child input')?.focus(); });
+    el('Lsave').addEventListener('click', async () => {
+      const clean = draft.map(p => ({g: (p.g || '').trim(), n: nm(p.n), s: (p.s || '').trim(), b: nm(p.b), ok: !!p.ok}));
+      if (!clean.length) return showErr('ต้องมีอย่างน้อย 1 จุด');
+      const bad = clean.findIndex(p => !p.n || !code128(p.b));
+      if (bad >= 0) return showErr(`แถวที่ ${bad + 1}: ต้องมีชื่อจุด และบาร์โค้ดเป็นอักษรอังกฤษ ตัวเลข หรือเครื่องหมาย`);
+      const btn = el('Lsave'); btn.disabled = true; btn.textContent = 'กำลังบันทึก...'; showErr('');
+      try {
+        await call('saveLabPoints', clean);
+        pts = clean; store.set('pts', pts); conn = 'live';
+        renderSelect(); el('Lspec').value = cur().s || ''; closeEditor(); refresh(); loadPoints();
+      } catch (e) { showErr('บันทึกลงชีตไม่สำเร็จ: ' + (e.message || e)); }
+      finally { btn.disabled = false; btn.textContent = 'บันทึกลงชีต'; }
+    });
+    new ResizeObserver(fitPreview).observe(el('Lpv'));
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh);
+    ready = true;
+    loadPoints();
+  }
+
+  return {
+    init,
+    refresh,
+    open(){ refresh(); },
+    // ปุ่มบนการ์ด Bacteria ในหน้าแผนรายเดือน: เปิดใบส่งตรวจของเดือนเดียวกัน
+    openMonth(){
+      const be = MI < 3 ? CFY - 1 : CFY;
+      ym.y = be - 543; ym.m = (MI + 9) % 12 + 1; excluded.clear();
+      mode = 'month'; store.set('mode', mode);
+      show('lab');
+    }
+  };
+})();
+LAB.init();
 </script>
 </body>
 </html>
