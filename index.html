@@ -278,7 +278,7 @@ const api = (fn, ...a) => IN_GAS
 const call = async (fn, ...a) => { const r = await api(fn, ...a); if (r && r.status === 'error') throw new Error(r.message); return r; };
 
 // ===== 2) ค่าคงที่และตัวช่วย =====
-const ORDER = ["Pre loop (S2)","จุดสุดท้าย (Return) S6","จุดล้างตัวกรองปกติ 1/1","จุดล้างตัวกรองปกติ 1/2","จุดล้างตัวกรองปกติ 2/1","จุดล้างตัวกรองปกติ 2/2","จุดล้างตัวกรอง Hep C 1/1","จุดล้างตัวกรอง Hep C 1/2","จุดล้างตัวกรอง Hep B 1/1","จุดล้างตัวกรอง Hep B 1/2","Dialysate FN No4 :SN 8V5AJX12","Dialysate FN No5 :SN 2SXAA906","Dialysate FN No6 :SN 4V5AYK95","Dialysate FN No7 :SN 6SXAQC55","Dialysate FN No8 :SN 6SXAPJ19","ทางจ่ายน้ำที่ 6","ทางจ่ายน้ำ 7(ICU Room 4)","ทางจ่ายน้ำ 8(ICU Room 5)","UNO 1 Portable","UNO 2 Portable","RO social Portable","AAMI (Pre loop)","อบระบบน้ำ"];
+const ORDER = ["Pre loop (S2)","จุดสุดท้าย (Return) S6","จุดล้างตัวกรองปกติ 1/1","จุดล้างตัวกรองปกติ 1/2","จุดล้างตัวกรองปกติ 2/1","จุดล้างตัวกรองปกติ 2/2","จุดล้างตัวกรอง Hep C 1/1","จุดล้างตัวกรอง Hep C 1/2","จุดล้างตัวกรอง Hep B 1/1","จุดล้างตัวกรอง Hep B 1/2","Dialysate FN No4 :SN 8V5AJX12","Dialysate FN No5 :SN 2SXAA906","Dialysate FN No6 :SN 4V5AYK95","Dialysate FN No7 :SN 6SXAQC55","Dialysate FN No8 :SN 6SXAPJ19","ทางจ่ายน้ำ 7(ICU Room 5)","ทางจ่ายน้ำ 8(ICU Room 4)","UNO 1 Portable","UNO 2 Portable","RO social Portable","AAMI (Pre loop)","อบระบบน้ำ"];
 const FM = ["ต.ค.","พ.ย.","ธ.ค.","ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย."];
 const FF = ["ตุลาคม","พฤศจิกายน","ธันวาคม","มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน"];
 const TM = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
@@ -320,9 +320,14 @@ function yearOpts() {
 }
 function setFY() { FY = +$('fy').value; filt(); renderAll(); }
 function filt() { FR = D.results.filter(r => fyOf(r.date) === FY); }
+// เรียง: จุดทั่วไปตามเลข No → Portable → AAMI / อบระบบน้ำ ล่างสุดเสมอ แล้วรันเลขลำดับให้ต่อเนื่อง (_seq)
 function sortPlans(a) {
+  const grp = l => sp(l) ? 2 : /portable/i.test(l || '') ? 1 : 0;
+  const no = p => { const n = parseFloat(p.No); return isNaN(n) ? Infinity : n; };
   const ix = l => { const i = ORDER.findIndex(o => norm(o) === norm(l)); return i < 0 ? 999 : i; };
-  return a.sort((x, y) => ix(x.Location) - ix(y.Location) || norm(x.Location).localeCompare(norm(y.Location)));
+  a.sort((x, y) => grp(x.Location) - grp(y.Location) || no(x) - no(y) || ix(x.Location) - ix(y.Location) || norm(x.Location).localeCompare(norm(y.Location)));
+  let n = 0; a.forEach(p => { p._seq = sp(p.Location) ? '' : ++n; });
+  return a;
 }
 async function load() {
   try {
@@ -363,7 +368,7 @@ function renderResults() {
         tds += `<td colspan="2" class="c" onclick="quick(${i},'C/S',${m})">${x ? `<a class="dot" href="${esc(x.link)}" target="_blank" onclick="event.stopPropagation()">◉</a>` : plan ? '<span class="pl">◉</span>' : '<span class="add">＋</span>'}</td>`;
       } else tds += cell(b, 'b', i, 'C/S', m) + cell(e, 'e', i, 'Endotoxin', m);
     }
-    return `<tr><td>${esc(p.No) || '-'}</td><td class="l"><b>${esc(p.Location)}</b></td>${tds}${s ? `<td colspan="2" class="tot ${cp ? '' : 'alert'}">${cp}</td>` : cnt(cb, '') + cnt(ce, '')}${eye(p)}</tr>`;
+    return `<tr><td>${p._seq || '-'}</td><td class="l"><b>${esc(p.Location)}</b></td>${tds}${s ? `<td colspan="2" class="tot ${cp ? '' : 'alert'}">${cp}</td>` : cnt(cb, '') + cnt(ce, '')}${eye(p)}</tr>`;
   }).join('') || '<tr><td colspan="29">ไม่พบข้อมูล</td></tr>';
 }
 
@@ -374,12 +379,12 @@ function renderYear() {
     p.checks.forEach((v, i) => { if (has(v)) { i % 2 ? ce++ : cb++; tot++; } });
     if (s) for (let m = 0; m < 12; m++) tds += `<td colspan="2" class="c dc ${/AAMI/.test(p.Location) ? '' : 'pl'}" style="color:${/AAMI/.test(p.Location) ? '#e11d48' : '#f59e0b'}" onclick="tog(${p.rowIndex},${m * 2})">${has(p.checks[m * 2]) || has(p.checks[m * 2 + 1]) ? '◉' : ''}</td>`;
     else for (let i = 0; i < 24; i++) tds += `<td class="c dc ${i % 2 ? 'e' : 'b'}" onclick="tog(${p.rowIndex},${i})">${has(p.checks[i]) ? '◉' : ''}</td>`;
-    return `<tr><td>${esc(p.No) || '-'}</td><td class="l"><b>${esc(p.Location)}</b></td>${tds}${s ? `<td colspan="2" class="tot ${tot ? '' : 'alert'}">${tot}</td>` : cnt(cb, '') + cnt(ce, '')}${eye(p)}</tr>`;
+    return `<tr><td>${p._seq || '-'}</td><td class="l"><b>${esc(p.Location)}</b></td>${tds}${s ? `<td colspan="2" class="tot ${tot ? '' : 'alert'}">${tot}</td>` : cnt(cb, '') + cnt(ce, '')}${eye(p)}</tr>`;
   }).join('') || '<tr><td colspan="29">ไม่พบข้อมูล</td></tr>';
 }
 
 function renderDb() {
-  $('dbBody').innerHTML = D.plans.map(p => `<tr><td>${esc(p.No) || '-'}</td><td class="l"><b>${esc(p.Location)}</b></td>${eye(p)}</tr>`).join('') || '<tr><td colspan="3">ไม่มีข้อมูล</td></tr>';
+  $('dbBody').innerHTML = D.plans.map(p => `<tr><td>${p._seq || '-'}</td><td class="l"><b>${esc(p.Location)}</b></td>${eye(p)}</tr>`).join('') || '<tr><td colspan="3">ไม่มีข้อมูล</td></tr>';
 }
 
 function renderPM() {
@@ -476,7 +481,7 @@ async function view(rowIndex) {
   const st = (plan, act) => act > plan ? '<span style="color:#e11d48">⚠ เกินแผน</span>' : act < plan ? `<span style="color:#d97706">ขาด ${plan - act}</span>` : '<span style="color:#059669">✔ ครบตามแผน</span>';
   const blk = (t, a, m, plan, act) => `<div class="card glass" style="margin-top:10px;text-align:left"><b>${t}</b><div class="sm" style="margin:8px 0"><div>เป้า<br><b>${plan}</b></div><div>เก็บจริง<br><b>${act}</b></div></div><div>${st(plan, act)}</div><div style="margin-top:6px">${m.map(x => `<span class="chip">${x}</span>`).join('') || '<small style="color:var(--mut)">ไม่มีแผนในปีนี้</small>'}</div></div>`;
   const body = s ? blk('⭐ แผนการดำเนินการ', pb, pb, pb.length, ab + ae) : blk('🦠 Bacteria', pb, pb, pb.length, ab) + blk('🧫 Endotoxin', pe, pe, pe.length, ae);
-  const r = await Swal.fire({ title: esc(p.Location), html: `<small style="color:var(--mut)">ลำดับที่ ${esc(p.No) || '-'} · ปีงบประมาณ ${FY}</small>${body}`, showDenyButton: true, showCancelButton: true, confirmButtonText: '✎ แก้ไข', denyButtonText: 'ลบ', cancelButtonText: 'ปิด', confirmButtonColor: '#0f766e' });
+  const r = await Swal.fire({ title: esc(p.Location), html: `<small style="color:var(--mut)">ลำดับที่ ${p._seq || '-'} · ปีงบประมาณ ${FY}</small>${body}`, showDenyButton: true, showCancelButton: true, confirmButtonText: '✎ แก้ไข', denyButtonText: 'ลบ', cancelButtonText: 'ปิด', confirmButtonColor: '#0f766e' });
   if (r.isConfirmed) planForm(p);
   else if (r.isDenied) {
     const c = await Swal.fire({ title: 'ยืนยันการลบจุดตรวจนี้?', icon: 'error', showCancelButton: true, confirmButtonText: 'ลบทิ้ง', cancelButtonText: 'ยกเลิก', confirmButtonColor: '#e11d48' });
