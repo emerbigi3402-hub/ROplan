@@ -50,6 +50,9 @@ tbody tr:hover td{background:rgba(20,184,166,.08)}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
 .card{padding:14px}.card h4{margin:0 0 4px}.card li{list-style:none;background:rgba(255,255,255,.7);border-radius:10px;padding:7px 10px;margin:6px 0;font-size:14px}.card ul{padding:0;margin:8px 0 0}
 .cb{border-color:#a7f3d0}.cb h4{color:#047857}.ce h4{color:#1d4ed8}.cs h4{color:#c2410c}
+/* จุดของ Smart RO: พื้นเหลืองโปร่งแสงจาง ๆ ทุกช่องในแถว */
+tr.srow td:not(.alert){background:rgba(250,204,21,.16)}tbody tr.srow:hover td:not(.alert){background:rgba(250,204,21,.28)}
+.card.csr{background:rgba(254,240,138,.32);border-color:#fde68a}.csr h4{color:#a16207}
 .mn{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;margin-bottom:12px}.mn h3{margin:0;font-size:22px;color:var(--teal)}
 .swal2-popup{background:rgba(255,255,255,.88)!important;backdrop-filter:blur(18px);border-radius:22px!important;font-family:'Sarabun'}
 .fm label{display:block;text-align:left;font-size:12px;font-weight:600;margin:9px 0 3px}.fm input,.fm select{width:100%;padding:8px 10px;border:1px solid #cfe3e0;border-radius:10px;background:rgba(255,255,255,.85)}
@@ -78,7 +81,7 @@ tbody tr:hover td{background:rgba(20,184,166,.08)}
 .Lform .u{text-decoration:underline;text-underline-offset:.5mm}
 .Lform .m{font-weight:700}
 .Lform .cb{display:inline-block;flex:none;width:2.3mm;height:2.3mm;border:.22mm solid #000;margin:0 .8mm 0 0;position:relative;cursor:pointer;vertical-align:middle}
-.Lform .cb.on::after{content:"";position:absolute;left:.62mm;top:-.75mm;width:.95mm;height:2.25mm;border:solid #0b2a6f;border-width:0 .5mm .5mm 0;transform:rotate(40deg)}
+.Lform .cb.on::after{content:"";position:absolute;left:.75mm;top:-2.3mm;width:1.5mm;height:3.9mm;border:solid #e00000;border-width:0 .8mm .8mm 0;border-radius:0 0 .3mm 0;transform:rotate(40deg)}
 @media screen{.Lform .cb:hover{background:#fff3c4}}
 .Lform .gap{display:inline-block;width:3mm;flex:none}
 .Lform .dt{flex:1 1 auto;min-width:3mm;align-self:flex-end;margin-bottom:.75mm;border-bottom:.25mm dotted #000;height:0}
@@ -288,6 +291,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 const norm = s => (s || '').toLowerCase().split(':')[0].replace(/ที่/g,'').replace(/[^a-z0-9ก-๙]/g,'');
 const sp = l => /AAMI|อบระบบ/.test(l || '');
+const sr = p => /smart/i.test((p && p.Org) || ''); // จุดของบริษัท Smart RO
 const has = v => (v || '').includes('◉');
 
 function monthOf(s) { for (let i = 0; i < 12; i++) if (s.includes(TM[i]) || s.includes(TF[i])) return i; return -1; }
@@ -320,12 +324,12 @@ function yearOpts() {
 }
 function setFY() { FY = +$('fy').value; filt(); renderAll(); }
 function filt() { FR = D.results.filter(r => fyOf(r.date) === FY); }
-// เรียง: จุดทั่วไปตามเลข No → Portable → AAMI / อบระบบน้ำ ล่างสุดเสมอ แล้วรันเลขลำดับให้ต่อเนื่อง (_seq)
+// เรียง: จุดทั่วไปตามเลข No → Portable → Smart RO → AAMI / อบระบบน้ำ ล่างสุดเสมอ แล้วรันเลขลำดับให้ต่อเนื่อง (_seq)
 function sortPlans(a) {
-  const grp = l => sp(l) ? 2 : /portable/i.test(l || '') ? 1 : 0;
+  const grp = p => sp(p.Location) ? 3 : sr(p) ? 2 : /portable/i.test(p.Location || '') ? 1 : 0;
   const no = p => { const n = parseFloat(p.No); return isNaN(n) ? Infinity : n; };
   const ix = l => { const i = ORDER.findIndex(o => norm(o) === norm(l)); return i < 0 ? 999 : i; };
-  a.sort((x, y) => grp(x.Location) - grp(y.Location) || no(x) - no(y) || ix(x.Location) - ix(y.Location) || norm(x.Location).localeCompare(norm(y.Location)));
+  a.sort((x, y) => grp(x) - grp(y) || no(x) - no(y) || ix(x.Location) - ix(y.Location) || norm(x.Location).localeCompare(norm(y.Location)));
   let n = 0; a.forEach(p => { p._seq = sp(p.Location) ? '' : ++n; });
   return a;
 }
@@ -368,7 +372,7 @@ function renderResults() {
         tds += `<td colspan="2" class="c" onclick="quick(${i},'C/S',${m})">${x ? `<a class="dot" href="${esc(x.link)}" target="_blank" onclick="event.stopPropagation()">◉</a>` : plan ? '<span class="pl">◉</span>' : '<span class="add">＋</span>'}</td>`;
       } else tds += cell(b, 'b', i, 'C/S', m) + cell(e, 'e', i, 'Endotoxin', m);
     }
-    return `<tr><td>${p._seq || '-'}</td><td class="l"><b>${esc(p.Location)}</b></td>${tds}${s ? `<td colspan="2" class="tot ${cp ? '' : 'alert'}">${cp}</td>` : cnt(cb, '') + cnt(ce, '')}${eye(p)}</tr>`;
+    return `<tr${sr(p) ? ' class="srow"' : ''}><td>${p._seq || '-'}</td><td class="l"><b>${esc(p.Location)}</b></td>${tds}${s ? `<td colspan="2" class="tot ${cp ? '' : 'alert'}">${cp}</td>` : cnt(cb, '') + cnt(ce, '')}${eye(p)}</tr>`;
   }).join('') || '<tr><td colspan="29">ไม่พบข้อมูล</td></tr>';
 }
 
@@ -379,7 +383,7 @@ function renderYear() {
     p.checks.forEach((v, i) => { if (has(v)) { i % 2 ? ce++ : cb++; tot++; } });
     if (s) for (let m = 0; m < 12; m++) tds += `<td colspan="2" class="c dc ${/AAMI/.test(p.Location) ? '' : 'pl'}" style="color:${/AAMI/.test(p.Location) ? '#e11d48' : '#f59e0b'}" onclick="tog(${p.rowIndex},${m * 2})">${has(p.checks[m * 2]) || has(p.checks[m * 2 + 1]) ? '◉' : ''}</td>`;
     else for (let i = 0; i < 24; i++) tds += `<td class="c dc ${i % 2 ? 'e' : 'b'}" onclick="tog(${p.rowIndex},${i})">${has(p.checks[i]) ? '◉' : ''}</td>`;
-    return `<tr><td>${p._seq || '-'}</td><td class="l"><b>${esc(p.Location)}</b></td>${tds}${s ? `<td colspan="2" class="tot ${tot ? '' : 'alert'}">${tot}</td>` : cnt(cb, '') + cnt(ce, '')}${eye(p)}</tr>`;
+    return `<tr${sr(p) ? ' class="srow"' : ''}><td>${p._seq || '-'}</td><td class="l"><b>${esc(p.Location)}</b></td>${tds}${s ? `<td colspan="2" class="tot ${tot ? '' : 'alert'}">${tot}</td>` : cnt(cb, '') + cnt(ce, '')}${eye(p)}</tr>`;
   }).join('') || '<tr><td colspan="29">ไม่พบข้อมูล</td></tr>';
 }
 
@@ -395,7 +399,7 @@ function renderPM() {
 function chMonth(s) { MI = (MI + s + 12) % 12; renderMonth(); }
 function renderMonth() {
   $('mTitle').textContent = `${FF[MI]} ${MI < 3 ? CFY - 1 : CFY}`;
-  const B = [], E = [], S = [];
+  const B = [], E = [], S = [], R = [];
   D.plans.forEach(p => {
     const s = sp(p.Location); let tb = 0, cb = 0, te = 0, ce = 0;
     for (let m = 0; m < 12; m++) {
@@ -404,13 +408,18 @@ function renderMonth() {
       if (!s && has(e)) { te++; if (m <= MI) ce++; }
     }
     const b = p.checks[MI * 2], e = p.checks[MI * 2 + 1];
+    if (sr(p)) {
+      const t = [has(b) && `Bac ${cb}/${tb}`, has(e) && `Endo ${ce}/${te}`].filter(Boolean);
+      if (t.length) R.push(`${esc(p.Location)} <small>(${t.join(' · ')})</small>`);
+      return;
+    }
     if (s && (has(b) || has(e))) S.push(`${esc(p.Location)} <small>(${cb}/${tb})</small>`);
     if (!s && has(b)) B.push(`${esc(p.Location)} <small>(${cb}/${tb})</small>`);
     if (!s && has(e)) E.push(`${esc(p.Location)} <small>(${ce}/${te})</small>`);
   });
   const card = (cls, t, a, u, x = '') => `<div class="card glass ${cls}"><h4>${t} <span class="chip">รวม ${a.length} ${u}</span>${x}</h4>${a.length ? `<ul>${a.map(x => `<li>✔ ${x}</li>`).join('')}</ul>` : '<p style="color:var(--mut);text-align:center">ไม่มีแผน</p>'}</div>`;
   const labBtn = B.length ? '<button class="btn" style="float:right;padding:4px 12px" onclick="LAB.openMonth()">🖨 พิมพ์ใบส่ง Lab</button>' : '';
-  $('mCards').innerHTML = card('cb', '🦠 Bacteria', B, 'จุด', labBtn) + card('ce', '🧫 Endotoxin', E, 'จุด') + card('cs', '⭐ พิเศษ', S, 'ครั้ง');
+  $('mCards').innerHTML = card('cb', '🦠 Bacteria', B, 'จุด', labBtn) + card('ce', '🧫 Endotoxin', E, 'จุด') + card('cs', '⭐ พิเศษ', S, 'ครั้ง') + (D.plans.some(sr) ? card('csr', '🏭 Smart RO', R, 'จุด') : '');
 }
 
 // ===== 5) ฟอร์มและการบันทึก =====
@@ -458,8 +467,8 @@ async function pmForm() {
 }
 
 async function planForm(p) {
-  const r = await Swal.fire({ ...FM_OPT, title: p ? 'แก้ไขจุดตรวจ' : 'เพิ่มจุดตรวจใหม่', confirmButtonText: 'บันทึกข้อมูล', html: `<div class="fm"><label>ลำดับ (No)<input id="h_n" value="${esc(p?.No)}"></label><label>รายการ / จุดติดตั้ง<input id="h_l" value="${esc(p?.Location)}"></label></div>`,
-    preConfirm: () => $('h_l').value.trim() ? { rowIndex: p?.rowIndex || '', No: $('h_n').value, Location: $('h_l').value.trim() } : Swal.showValidationMessage('กรุณากรอกชื่อรายการ') });
+  const r = await Swal.fire({ ...FM_OPT, title: p ? 'แก้ไขจุดตรวจ' : 'เพิ่มจุดตรวจใหม่', confirmButtonText: 'บันทึกข้อมูล', html: `<div class="fm"><label>ลำดับ (No)<input id="h_n" value="${esc(p?.No)}"></label><label>รายการ / จุดติดตั้ง<input id="h_l" value="${esc(p?.Location)}"></label><label>ระบบน้ำของ<select id="h_o"><option value="BIDI">BIDI</option><option value="Smart RO" ${sr(p) ? 'selected' : ''}>Smart RO</option></select></label></div>`,
+    preConfirm: () => $('h_l').value.trim() ? { rowIndex: p?.rowIndex || '', No: $('h_n').value, Location: $('h_l').value.trim(), Org: $('h_o').value } : Swal.showValidationMessage('กรุณากรอกชื่อรายการ') });
   if (r.isConfirmed) save('savePlanRow', r.value);
 }
 
@@ -683,7 +692,7 @@ const LAB = (() => {
     const k = nm(name);
     return pts.find(p => nm(p.n) === k) || {n: k, s: /dialysate/i.test(k) ? 'Dialysate' : 'น้ำ RO', b: /^[\x20-\x7E]+$/.test(k) ? k : '', g: groupOf(k), ok: false};
   }
-  const monthPoints = () => { const i = (ym.m + 2) % 12; return (D.plans || []).filter(p => !sp(p.Location) && has((p.checks || [])[i * 2])).map(p => pointFor(p.Location)); };
+  const monthPoints = () => { const i = (ym.m + 2) % 12; return (D.plans || []).filter(p => !sp(p.Location) && !sr(p) && has((p.checks || [])[i * 2])).map(p => pointFor(p.Location)); };
   const cur = () => pts[+el('Lpt').value] || pts[0];
   const mark = p => !code128(p.b) ? ' <span class="Lwn" title="ไม่มีบาร์โค้ด">⚠</span>' : p.ok ? '' : ' <span class="Lwn" title="ยังไม่ยืนยันบาร์โค้ด">⚠</span>';
   const visible = () => el('p-lab').classList.contains('on');
