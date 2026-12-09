@@ -50,9 +50,12 @@ tbody tr:hover td{background:rgba(20,184,166,.08)}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
 .card{padding:14px}.card h4{margin:0 0 4px}.card li{list-style:none;background:rgba(255,255,255,.7);border-radius:10px;padding:7px 10px;margin:6px 0;font-size:14px}.card ul{padding:0;margin:8px 0 0}
 .cb{border-color:#a7f3d0}.cb h4{color:#047857}.ce h4{color:#1d4ed8}.cs h4{color:#c2410c}
-/* จุดของ Smart RO: พื้นเหลืองโปร่งแสงจาง ๆ ทุกช่องในแถว */
-tr.srow td:not(.alert){background:rgba(250,204,21,.16)}tbody tr.srow:hover td:not(.alert){background:rgba(250,204,21,.28)}
-.card.csr{background:rgba(254,240,138,.32);border-color:#fde68a}.csr h4{color:#a16207}
+/* Smart RO: ช่องที่ส่งตรวจ Smart RO เป็นพื้นเหลืองโปร่งแสงจาง ๆ */
+tbody tr td.sc{background:rgba(250,204,21,.18)}tbody tr:hover td.sc{background:rgba(250,204,21,.3)}
+.so{color:#ca8a04}.v.vs{color:#a16207}
+.card.csr{background:rgba(254,240,138,.32);border-color:#fde68a}.csr h4{color:#a16207}.chip.cy{background:rgba(250,204,21,.3);color:#854d0e}
+.fm .ck{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600;margin:8px 0;padding:11px 14px;border:1px solid #cfe3e0;border-radius:12px;background:rgba(255,255,255,.85);cursor:pointer}
+.fm .ck input{width:20px;height:20px;padding:0;margin:0;accent-color:#0f766e}.fm .ck.sy{background:rgba(250,204,21,.2);border-color:#fde68a}
 .mn{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;margin-bottom:12px}.mn h3{margin:0;font-size:22px;color:var(--teal)}
 .swal2-popup{background:rgba(255,255,255,.88)!important;backdrop-filter:blur(18px);border-radius:22px!important;font-family:'Sarabun'}
 .fm label{display:block;text-align:left;font-size:12px;font-weight:600;margin:9px 0 3px}.fm input,.fm select{width:100%;padding:8px 10px;border:1px solid #cfe3e0;border-radius:10px;background:rgba(255,255,255,.85)}
@@ -291,8 +294,9 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 const norm = s => (s || '').toLowerCase().split(':')[0].replace(/ที่/g,'').replace(/[^a-z0-9ก-๙]/g,'');
 const sp = l => /AAMI|อบระบบ/.test(l || '');
-const sr = p => /smart/i.test((p && p.Org) || ''); // จุดของบริษัท Smart RO
-const has = v => (v || '').includes('◉');
+const has = v => (v || '').includes('◉');              // ส่งตรวจที่ BIDI
+const hasS = v => (v || '').includes('Ⓢ');             // ส่งตรวจที่ Smart RO (ช่องเดียวกันมีได้ทั้งสองที่)
+const isS = v => /smart/i.test(v || '');                // ผลตรวจของ Smart RO
 
 function monthOf(s) { for (let i = 0; i < 12; i++) if (s.includes(TM[i]) || s.includes(TF[i])) return i; return -1; }
 function fyOf(s) {
@@ -324,12 +328,12 @@ function yearOpts() {
 }
 function setFY() { FY = +$('fy').value; filt(); renderAll(); }
 function filt() { FR = D.results.filter(r => fyOf(r.date) === FY); }
-// เรียง: จุดทั่วไปตามเลข No → Portable → Smart RO → AAMI / อบระบบน้ำ ล่างสุดเสมอ แล้วรันเลขลำดับให้ต่อเนื่อง (_seq)
+// เรียง: จุดทั่วไปตามเลข No → Portable → AAMI / อบระบบน้ำ ล่างสุดเสมอ แล้วรันเลขลำดับให้ต่อเนื่อง (_seq)
 function sortPlans(a) {
-  const grp = p => sp(p.Location) ? 3 : sr(p) ? 2 : /portable/i.test(p.Location || '') ? 1 : 0;
+  const grp = l => sp(l) ? 2 : /portable/i.test(l || '') ? 1 : 0;
   const no = p => { const n = parseFloat(p.No); return isNaN(n) ? Infinity : n; };
   const ix = l => { const i = ORDER.findIndex(o => norm(o) === norm(l)); return i < 0 ? 999 : i; };
-  a.sort((x, y) => grp(x) - grp(y) || no(x) - no(y) || ix(x.Location) - ix(y.Location) || norm(x.Location).localeCompare(norm(y.Location)));
+  a.sort((x, y) => grp(x.Location) - grp(y.Location) || no(x) - no(y) || ix(x.Location) - ix(y.Location) || norm(x.Location).localeCompare(norm(y.Location)));
   let n = 0; a.forEach(p => { p._seq = sp(p.Location) ? '' : ++n; });
   return a;
 }
@@ -349,30 +353,31 @@ function head() {
 const eye = p => `<td class="ac"><button class="btn g" style="padding:3px 10px" onclick="view(${p.rowIndex})" aria-label="ดูสรุป">👁</button></td>`;
 const cnt = (n, c) => `<td class="tot ${n ? c : 'alert'}">${n}</td>`;
 
-function cell(x, k, i, type, m) {
-  const inner = x ? `<${x.link ? `a href="${esc(x.link)}" target="_blank"` : 'span'} class="v ${k}" title="${esc(x.date + (x.note ? '\nหมายเหตุ: ' + x.note : ''))}" onclick="event.stopPropagation()">${esc(x.resultValue)}</${x.link ? 'a' : 'span'}>${x.extraLink ? `<a class="img" href="${esc(x.extraLink)}" target="_blank" title="มีภาพแนบ" onclick="event.stopPropagation()">▣</a>` : ''}` : '<span class="add">＋</span>';
-  return `<td class="c ${k === 'e' ? 'e-col' : ''}" onclick="quick(${i},'${type}',${m})">${inner}</td>`;
+function cell(xb, xs, k, i, type, m, planS) {
+  const one = (x, sm) => `<${x.link ? `a href="${esc(x.link)}" target="_blank"` : 'span'} class="v ${k}${sm ? ' vs' : ''}" title="${esc((sm ? 'Smart RO · ' : '') + x.date + (x.note ? '\nหมายเหตุ: ' + x.note : ''))}" onclick="event.stopPropagation()">${esc(x.resultValue)}</${x.link ? 'a' : 'span'}>${x.extraLink ? `<a class="img" href="${esc(x.extraLink)}" target="_blank" title="มีภาพแนบ" onclick="event.stopPropagation()">▣</a>` : ''}`;
+  const parts = [xb && one(xb, false), xs && one(xs, true)].filter(Boolean);
+  return `<td class="c ${k === 'e' ? 'e-col' : ''}${xs || planS ? ' sc' : ''}" onclick="quick(${i},'${type}',${m})">${parts.length ? parts.join('<br>') : '<span class="add">＋</span>'}</td>`;
 }
 
 function renderResults() {
   $('resHead').innerHTML = head();
   const map = {};
   FR.forEach(r => {
-    const k = fyIdx(r.date); if (k < 0) return; const n = norm(r.location), t = /C\/S/i.test(r.type) ? 'B' : 'E';
+    const k = fyIdx(r.date); if (k < 0) return; const n = norm(r.location), t = (/C\/S/i.test(r.type) ? 'B' : 'E') + (isS(r.lab) ? 'S' : '');
     map[n] ??= {}; map[n][k] ??= {}; const o = map[n][k][t];
     if (!o || parseTh(r.date) > parseTh(o.date)) map[n][k][t] = r;
   });
   $('resBody').innerHTML = D.plans.map((p, i) => {
     const n = norm(p.Location), s = sp(p.Location); let cb = 0, ce = 0, cp = 0, tds = '';
     for (let m = 0; m < 12; m++) {
-      const b = map[n]?.[m]?.B, e = map[n]?.[m]?.E; if (b) cb++; if (e) ce++;
+      const g = map[n]?.[m] || {}, b = g.B, e = g.E, bs = g.BS, es = g.ES; cb += !!b + !!bs; ce += !!e + !!es;
       if (s) {
         const plan = has(p.checks[m * 2]) || has(p.checks[m * 2 + 1]); if (plan) cp++;
-        const x = b || e;
+        const x = b || e || bs || es;
         tds += `<td colspan="2" class="c" onclick="quick(${i},'C/S',${m})">${x ? `<a class="dot" href="${esc(x.link)}" target="_blank" onclick="event.stopPropagation()">◉</a>` : plan ? '<span class="pl">◉</span>' : '<span class="add">＋</span>'}</td>`;
-      } else tds += cell(b, 'b', i, 'C/S', m) + cell(e, 'e', i, 'Endotoxin', m);
+      } else tds += cell(b, bs, 'b', i, 'C/S', m, hasS(p.checks[m * 2])) + cell(e, es, 'e', i, 'Endotoxin', m, hasS(p.checks[m * 2 + 1]));
     }
-    return `<tr${sr(p) ? ' class="srow"' : ''}><td>${p._seq || '-'}</td><td class="l"><b>${esc(p.Location)}</b></td>${tds}${s ? `<td colspan="2" class="tot ${cp ? '' : 'alert'}">${cp}</td>` : cnt(cb, '') + cnt(ce, '')}${eye(p)}</tr>`;
+    return `<tr><td>${p._seq || '-'}</td><td class="l"><b>${esc(p.Location)}</b></td>${tds}${s ? `<td colspan="2" class="tot ${cp ? '' : 'alert'}">${cp}</td>` : cnt(cb, '') + cnt(ce, '')}${eye(p)}</tr>`;
   }).join('') || '<tr><td colspan="29">ไม่พบข้อมูล</td></tr>';
 }
 
@@ -380,10 +385,10 @@ function renderYear() {
   $('yHead').innerHTML = head();
   $('yBody').innerHTML = D.plans.map(p => {
     const s = sp(p.Location); let cb = 0, ce = 0, tot = 0, tds = '';
-    p.checks.forEach((v, i) => { if (has(v)) { i % 2 ? ce++ : cb++; tot++; } });
+    p.checks.forEach((v, i) => { const c = (has(v) ? 1 : 0) + (!s && hasS(v) ? 1 : 0); if (c) { i % 2 ? ce += c : cb += c; tot += c; } });
     if (s) for (let m = 0; m < 12; m++) tds += `<td colspan="2" class="c dc ${/AAMI/.test(p.Location) ? '' : 'pl'}" style="color:${/AAMI/.test(p.Location) ? '#e11d48' : '#f59e0b'}" onclick="tog(${p.rowIndex},${m * 2})">${has(p.checks[m * 2]) || has(p.checks[m * 2 + 1]) ? '◉' : ''}</td>`;
-    else for (let i = 0; i < 24; i++) tds += `<td class="c dc ${i % 2 ? 'e' : 'b'}" onclick="tog(${p.rowIndex},${i})">${has(p.checks[i]) ? '◉' : ''}</td>`;
-    return `<tr${sr(p) ? ' class="srow"' : ''}><td>${p._seq || '-'}</td><td class="l"><b>${esc(p.Location)}</b></td>${tds}${s ? `<td colspan="2" class="tot ${tot ? '' : 'alert'}">${tot}</td>` : cnt(cb, '') + cnt(ce, '')}${eye(p)}</tr>`;
+    else for (let i = 0; i < 24; i++) { const v = p.checks[i], ss = hasS(v); tds += `<td class="c dc ${i % 2 ? 'e' : 'b'}${ss ? ' sc' : ''}" onclick="tog(${p.rowIndex},${i})">${has(v) ? '◉' : ''}${ss ? '<span class="so">◉</span>' : ''}</td>`; }
+    return `<tr><td>${p._seq || '-'}</td><td class="l"><b>${esc(p.Location)}</b></td>${tds}${s ? `<td colspan="2" class="tot ${tot ? '' : 'alert'}">${tot}</td>` : cnt(cb, '') + cnt(ce, '')}${eye(p)}</tr>`;
   }).join('') || '<tr><td colspan="29">ไม่พบข้อมูล</td></tr>';
 }
 
@@ -401,25 +406,23 @@ function renderMonth() {
   $('mTitle').textContent = `${FF[MI]} ${MI < 3 ? CFY - 1 : CFY}`;
   const B = [], E = [], S = [], R = [];
   D.plans.forEach(p => {
-    const s = sp(p.Location); let tb = 0, cb = 0, te = 0, ce = 0;
+    const s = sp(p.Location); let tb = 0, cb = 0, te = 0, ce = 0, sb = 0, scb = 0, se = 0, sce = 0;
     for (let m = 0; m < 12; m++) {
       const b = p.checks[m * 2], e = p.checks[m * 2 + 1];
       if (s ? (has(b) || has(e)) : has(b)) { tb++; if (m <= MI) cb++; }
       if (!s && has(e)) { te++; if (m <= MI) ce++; }
+      if (!s && hasS(b)) { sb++; if (m <= MI) scb++; }
+      if (!s && hasS(e)) { se++; if (m <= MI) sce++; }
     }
     const b = p.checks[MI * 2], e = p.checks[MI * 2 + 1];
-    if (sr(p)) {
-      const t = [has(b) && `Bac ${cb}/${tb}`, has(e) && `Endo ${ce}/${te}`].filter(Boolean);
-      if (t.length) R.push(`${esc(p.Location)} <small>(${t.join(' · ')})</small>`);
-      return;
-    }
     if (s && (has(b) || has(e))) S.push(`${esc(p.Location)} <small>(${cb}/${tb})</small>`);
     if (!s && has(b)) B.push(`${esc(p.Location)} <small>(${cb}/${tb})</small>`);
     if (!s && has(e)) E.push(`${esc(p.Location)} <small>(${ce}/${te})</small>`);
+    if (!s) { const t = [hasS(b) && `Bac ${scb}/${sb}`, hasS(e) && `Endo ${sce}/${se}`].filter(Boolean); if (t.length) R.push(`${esc(p.Location)} <small>(${t.join(' · ')})</small>`); }
   });
   const card = (cls, t, a, u, x = '') => `<div class="card glass ${cls}"><h4>${t} <span class="chip">รวม ${a.length} ${u}</span>${x}</h4>${a.length ? `<ul>${a.map(x => `<li>✔ ${x}</li>`).join('')}</ul>` : '<p style="color:var(--mut);text-align:center">ไม่มีแผน</p>'}</div>`;
   const labBtn = B.length ? '<button class="btn" style="float:right;padding:4px 12px" onclick="LAB.openMonth()">🖨 พิมพ์ใบส่ง Lab</button>' : '';
-  $('mCards').innerHTML = card('cb', '🦠 Bacteria', B, 'จุด', labBtn) + card('ce', '🧫 Endotoxin', E, 'จุด') + card('cs', '⭐ พิเศษ', S, 'ครั้ง') + (D.plans.some(sr) ? card('csr', '🏭 Smart RO', R, 'จุด') : '');
+  $('mCards').innerHTML = card('cb', '🦠 Bacteria', B, 'จุด', labBtn) + card('ce', '🧫 Endotoxin', E, 'จุด') + card('cs', '⭐ พิเศษ', S, 'ครั้ง') + (D.plans.some(p => p.checks.some(hasS)) ? card('csr', '🏭 Smart RO', R, 'จุด') : '');
 }
 
 // ===== 5) ฟอร์มและการบันทึก =====
@@ -435,10 +438,14 @@ async function quick(i, type, m) {
   const p = D.plans[i], y = FY - 543 - (m < 3 ? 1 : 0), rm = (m + 9) % 12 + 1, t = new Date();
   const day = (t.getFullYear() === y && t.getMonth() + 1 === rm) ? t.getDate() : 1;
   const def = `${y}-${String(rm).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  const pc = p ? p.checks[m * 2 + (type === 'C/S' ? 0 : 1)] : '';
+  const gotB = p && FR.some(r => norm(r.location) === norm(p.Location) && fyIdx(r.date) === m && /C\/S/i.test(r.type) === (type === 'C/S') && !isS(r.lab));
+  const toS = hasS(pc) && (!has(pc) || gotB);
   const r = await Swal.fire({ ...FM_OPT, title: 'บันทึกผลตรวจ Lab', confirmButtonText: 'อัปโหลดและบันทึก', html: `<div class="fm">
     <label>วันที่ส่งตรวจ<input type="date" id="f_d" value="${def}"></label>
     <label>รายการ / จุดติดตั้ง<select id="f_l">${D.plans.map(x => `<option ${p && x.Location === p.Location ? 'selected' : ''}>${esc(x.Location)}</option>`).join('')}</select></label>
     <label>ประเภทการตรวจ<select id="f_t"><option value="C/S" ${type === 'C/S' ? 'selected' : ''}>Bacteria (C/S)</option><option value="Endotoxin" ${type !== 'C/S' ? 'selected' : ''}>Endotoxin (LAL)</option></select></label>
+    <label>ส่งตรวจที่<select id="f_s"><option value="BIDI">BIDI</option><option value="Smart RO" ${toS ? 'selected' : ''}>Smart RO</option></select></label>
     <label>ผลการตรวจ<input id="f_r" placeholder="เช่น NG, < 0.001, 1.25"></label>
     <label>เอกสารผลตรวจ (PDF/รูปภาพ)<input type="file" id="f_m" accept="image/*,application/pdf"></label>
     <label>หรือวางลิงก์เดิม<input type="url" id="f_u" placeholder="https://..."></label>
@@ -447,7 +454,7 @@ async function quick(i, type, m) {
     preConfirm: async () => {
       if (!$('f_d').value || !$('f_r').value.trim()) return Swal.showValidationMessage('กรุณากรอกวันที่และผลการตรวจ');
       const mf = $('f_m').files[0], xf = $('f_x').files[0];
-      return { date: thDate($('f_d').value), location: $('f_l').value, type: $('f_t').value, resultValue: $('f_r').value.trim(), link: $('f_u').value, note: $('f_n').value,
+      return { date: thDate($('f_d').value), location: $('f_l').value, type: $('f_t').value, resultValue: $('f_r').value.trim(), link: $('f_u').value, note: $('f_n').value, lab: $('f_s').value,
         ...(mf && { mainFileName: mf.name, mainFileMime: mf.type, mainFileData: await b64(mf) }), ...(xf && { extraFileName: xf.name, extraFileMime: xf.type, extraFileData: await b64(xf) }) };
     } });
   if (r.isConfirmed) save('saveResultData', r.value);
@@ -467,13 +474,24 @@ async function pmForm() {
 }
 
 async function planForm(p) {
-  const r = await Swal.fire({ ...FM_OPT, title: p ? 'แก้ไขจุดตรวจ' : 'เพิ่มจุดตรวจใหม่', confirmButtonText: 'บันทึกข้อมูล', html: `<div class="fm"><label>ลำดับ (No)<input id="h_n" value="${esc(p?.No)}"></label><label>รายการ / จุดติดตั้ง<input id="h_l" value="${esc(p?.Location)}"></label><label>ระบบน้ำของ<select id="h_o"><option value="BIDI">BIDI</option><option value="Smart RO" ${sr(p) ? 'selected' : ''}>Smart RO</option></select></label></div>`,
-    preConfirm: () => $('h_l').value.trim() ? { rowIndex: p?.rowIndex || '', No: $('h_n').value, Location: $('h_l').value.trim(), Org: $('h_o').value } : Swal.showValidationMessage('กรุณากรอกชื่อรายการ') });
+  const r = await Swal.fire({ ...FM_OPT, title: p ? 'แก้ไขจุดตรวจ' : 'เพิ่มจุดตรวจใหม่', confirmButtonText: 'บันทึกข้อมูล', html: `<div class="fm"><label>ลำดับ (No)<input id="h_n" value="${esc(p?.No)}"></label><label>รายการ / จุดติดตั้ง<input id="h_l" value="${esc(p?.Location)}"></label></div>`,
+    preConfirm: () => $('h_l').value.trim() ? { rowIndex: p?.rowIndex || '', No: $('h_n').value, Location: $('h_l').value.trim() } : Swal.showValidationMessage('กรุณากรอกชื่อรายการ') });
   if (r.isConfirmed) save('savePlanRow', r.value);
 }
 
 async function tog(rowIndex, idx) {
-  const row = D.plans.find(r => r.rowIndex === rowIndex), add = !has(row.checks[idx]), val = add ? '◉' : '';
+  const row = D.plans.find(r => r.rowIndex === rowIndex), cur = row.checks[idx] || '';
+  if (!sp(row.Location)) {
+    const q = await Swal.fire({ ...FM_OPT, title: esc(row.Location), confirmButtonText: 'บันทึก',
+      html: `<small style="color:var(--mut)">${FF[idx >> 1]} · ${idx % 2 ? 'Endotoxin' : 'Bacteria'}</small><div class="fm">
+        <label class="ck"><input type="checkbox" id="t_b" ${has(cur) ? 'checked' : ''}>ส่งตรวจ BIDI</label>
+        <label class="ck sy"><input type="checkbox" id="t_s" ${hasS(cur) ? 'checked' : ''}>ส่งตรวจ Smart RO</label></div>`,
+      preConfirm: () => ($('t_b').checked ? '◉' : '') + ($('t_s').checked ? 'Ⓢ' : '') });
+    if (!q.isConfirmed || q.value === cur) return;
+    try { await call('updateCheckMark', rowIndex, idx, q.value); row.checks[idx] = q.value; renderAll(); } catch (e) { Swal.fire('ผิดพลาด', e.message, 'error'); }
+    return;
+  }
+  const add = !has(cur), val = add ? '◉' : '';
   const r = await Swal.fire({ title: `ยืนยันการ${add ? 'เพิ่ม' : 'ลบ'}จุดตรวจ?`, icon: 'question', showCancelButton: true, confirmButtonText: 'ตกลง', cancelButtonText: 'ยกเลิก', confirmButtonColor: '#0f766e' });
   if (!r.isConfirmed) return;
   try { await call('updateCheckMark', rowIndex, idx, val); row.checks[idx] = val; renderAll(); } catch (e) { Swal.fire('ผิดพลาด', e.message, 'error'); }
@@ -484,11 +502,13 @@ async function view(rowIndex) {
   const s = sp(p.Location), n = norm(p.Location); let pb = [], pe = [];
   for (let m = 0; m < 12; m++) {
     if (s ? (has(p.checks[m * 2]) || has(p.checks[m * 2 + 1])) : has(p.checks[m * 2])) pb.push(FM[m]);
+    if (!s && hasS(p.checks[m * 2])) pb.push(FM[m] + '|S');
     if (!s && has(p.checks[m * 2 + 1])) pe.push(FM[m]);
+    if (!s && hasS(p.checks[m * 2 + 1])) pe.push(FM[m] + '|S');
   }
   const ab = FR.filter(r => norm(r.location) === n && /C\/S/i.test(r.type)).length, ae = FR.filter(r => norm(r.location) === n && /ENDO/i.test(r.type)).length;
   const st = (plan, act) => act > plan ? '<span style="color:#e11d48">⚠ เกินแผน</span>' : act < plan ? `<span style="color:#d97706">ขาด ${plan - act}</span>` : '<span style="color:#059669">✔ ครบตามแผน</span>';
-  const blk = (t, a, m, plan, act) => `<div class="card glass" style="margin-top:10px;text-align:left"><b>${t}</b><div class="sm" style="margin:8px 0"><div>เป้า<br><b>${plan}</b></div><div>เก็บจริง<br><b>${act}</b></div></div><div>${st(plan, act)}</div><div style="margin-top:6px">${m.map(x => `<span class="chip">${x}</span>`).join('') || '<small style="color:var(--mut)">ไม่มีแผนในปีนี้</small>'}</div></div>`;
+  const blk = (t, a, m, plan, act) => `<div class="card glass" style="margin-top:10px;text-align:left"><b>${t}</b><div class="sm" style="margin:8px 0"><div>เป้า<br><b>${plan}</b></div><div>เก็บจริง<br><b>${act}</b></div></div><div>${st(plan, act)}</div><div style="margin-top:6px">${m.map(x => x.endsWith('|S') ? `<span class="chip cy" title="Smart RO">${x.slice(0, -2)}</span>` : `<span class="chip">${x}</span>`).join('') || '<small style="color:var(--mut)">ไม่มีแผนในปีนี้</small>'}</div></div>`;
   const body = s ? blk('⭐ แผนการดำเนินการ', pb, pb, pb.length, ab + ae) : blk('🦠 Bacteria', pb, pb, pb.length, ab) + blk('🧫 Endotoxin', pe, pe, pe.length, ae);
   const r = await Swal.fire({ title: esc(p.Location), html: `<small style="color:var(--mut)">ลำดับที่ ${p._seq || '-'} · ปีงบประมาณ ${FY}</small>${body}`, showDenyButton: true, showCancelButton: true, confirmButtonText: '✎ แก้ไข', denyButtonText: 'ลบ', cancelButtonText: 'ปิด', confirmButtonColor: '#0f766e' });
   if (r.isConfirmed) planForm(p);
@@ -692,7 +712,7 @@ const LAB = (() => {
     const k = nm(name);
     return pts.find(p => nm(p.n) === k) || {n: k, s: /dialysate/i.test(k) ? 'Dialysate' : 'น้ำ RO', b: /^[\x20-\x7E]+$/.test(k) ? k : '', g: groupOf(k), ok: false};
   }
-  const monthPoints = () => { const i = (ym.m + 2) % 12; return (D.plans || []).filter(p => !sp(p.Location) && !sr(p) && has((p.checks || [])[i * 2])).map(p => pointFor(p.Location)); };
+  const monthPoints = () => { const i = (ym.m + 2) % 12; return (D.plans || []).filter(p => !sp(p.Location) && has((p.checks || [])[i * 2])).map(p => pointFor(p.Location)); };
   const cur = () => pts[+el('Lpt').value] || pts[0];
   const mark = p => !code128(p.b) ? ' <span class="Lwn" title="ไม่มีบาร์โค้ด">⚠</span>' : p.ok ? '' : ' <span class="Lwn" title="ยังไม่ยืนยันบาร์โค้ด">⚠</span>';
   const visible = () => el('p-lab').classList.contains('on');
