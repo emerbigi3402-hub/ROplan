@@ -560,6 +560,18 @@ dialog#roDlg{max-width:min(1180px,96vw)}
 .field input,.field select,.field textarea{border:1px solid #c8d6df;border-radius:10px;padding:9px 11px;background:#fff;width:100%}
 .field textarea{min-height:70px;resize:vertical}
 .field .help{font-size:12.5px;color:var(--muted)}
+/* ปุ่มแนบรูป: ถ่ายรูป / เลือกรูป / PDF + รูปตัวอย่างเต็มความกว้าง */
+.field .pk-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.field .pk-btns.three{grid-template-columns:repeat(3,1fr)}
+.field .pk-btn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;margin:0;padding:10px 6px;border:1.5px solid var(--teal);border-radius:12px;background:var(--soft);color:#0b6e64;font-size:14.5px;font-weight:700;white-space:normal;text-align:center;line-height:1.3;cursor:pointer}
+.field .pk-btn:hover,.field .pk-btn:active{background:#e6f6f4}
+.field .pk-btn input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;margin:0;border:0;cursor:pointer;font-size:0}
+.field .pk-prev{margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--soft);text-align:center}
+.field .pk-prev[hidden]{display:none}
+.field .pk-prev img{display:block;width:100%;max-height:420px;object-fit:contain;border-radius:10px;background:#fff;margin:0 0 8px}
+.field .pk-file{display:flex;flex-direction:column;gap:2px;padding:14px;margin:0 0 8px;background:#fff;border-radius:10px;font-weight:600;word-break:break-all}
+.field .pk-file small{font-weight:400;color:var(--muted)}
+.field .pk-prev .btn{padding:7px 16px;font-size:14px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 .preview{font-size:13.5px;background:var(--soft);border-radius:10px;padding:9px 11px;margin-bottom:10px}
 .settings h3{font-size:15px;margin:16px 0 8px}
@@ -1225,6 +1237,39 @@ async function prepFile(file){
   const dataUrl=await readAsDataURL(file);return {name:file.name,mime:file.type||'application/octet-stream',data:dataUrl.split(',')[1],dataUrl};
 }
 const forServer=f=>f?{name:f.name,mime:f.mime,data:f.data}:null;
+
+/* ---------- ปุ่มแนบรูป: ถ่ายรูป / เลือกรูป / PDF ----------
+   ปุ่มถ่ายรูปใช้ capture="environment" เปิดกล้องหลังบนมือถือได้ทันทีทุกเบราว์เซอร์ (ไม่ต้องใช้ LIFF)
+   บนคอมพิวเตอร์จะเปิดหน้าต่างเลือกไฟล์แทน · ไฟล์ที่เลือกเก็บใน PICKED แล้วอ่านด้วย picked(id) ตอนบันทึก */
+const PICKED={};
+function pickerField(id,label,help,{pdf=false,wide=false}={}){
+  PICKED[id]=null;
+  const b=(attr,ic,tx)=>`<label class="btn pk-btn">${ic} ${tx}<input type="file" ${attr} data-pick="${id}"></label>`;
+  return `<div class="field${wide?' wide':''}"><span class="flabel">${esc(label)}</span>`+
+    `<div class="pk-btns${pdf?' three':''}">${b('accept="image/*" capture="environment"','📷','ถ่ายรูป')}${b('accept="image/*"','🖼️','เลือกรูป')}${pdf?b('accept="application/pdf,.pdf"','📄','ไฟล์ PDF'):''}</div>`+
+    `<div class="pk-prev" id="pkPrev_${id}" hidden></div><span class="help">${help}</span></div>`;
+}
+const picked=id=>PICKED[id]||null;
+function pickerShow(id){
+  const box=document.getElementById('pkPrev_'+id);if(!box)return;
+  if(box.dataset.url){URL.revokeObjectURL(box.dataset.url);delete box.dataset.url;}
+  const f=PICKED[id];if(!f){box.hidden=true;box.innerHTML='';return;}
+  const isImg=/^image\//.test(f.type)||/\.(jpe?g|png|webp|gif|heic|heif)$/i.test(f.name);
+  let media;
+  if(isImg){const u=URL.createObjectURL(f);box.dataset.url=u;media=`<img alt="รูปที่เลือก" src="${u}">`;}
+  else media=`<div class="pk-file">📄 ${esc(f.name)}<small>${f.size<1048576?Math.max(1,Math.round(f.size/1024))+' KB':(f.size/1048576).toFixed(2)+' MB'}</small></div>`;
+  box.innerHTML=`${media}<button type="button" class="btn danger" data-unpick="${id}">🗑 ลบ${isImg?'รูป':'ไฟล์'}</button>`;
+  box.hidden=false;
+}
+document.addEventListener('change',e=>{
+  const i=e.target;if(!i||!i.matches||!i.matches('input[data-pick]'))return;
+  const f=i.files&&i.files[0];if(f){PICKED[i.dataset.pick]=f;pickerShow(i.dataset.pick);}
+  i.value='';   // ล้างค่าเพื่อให้ถ่ายใหม่หรือเลือกรูปเดิมซ้ำได้
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-unpick]');if(!b)return;
+  e.preventDefault();PICKED[b.dataset.unpick]=null;pickerShow(b.dataset.unpick);
+});
 
 /* ---------- ติดต่อ Apps Script ---------- */
 function normalize(d){
@@ -3303,12 +3348,12 @@ function openChangeForm(c,old){
   <div class="field"><label for="fBy">ผู้เปลี่ยน</label><input id="fBy" maxlength="80" value="${esc(old?old.by:'')}" placeholder="เช่น ช่างระบบน้ำ"></div></div>
   <div class="preview" id="fDue"></div>
   <div class="field"><label for="fNote">หมายเหตุ</label><textarea id="fNote" maxlength="500" placeholder="เช่น สภาพไส้กรองเดิม รุ่นหรือล็อตที่ใช้">${esc(old?old.note:'')}</textarea></div>
-  <div class="field"><label for="fPhoto">รูปที่แนบ (ไม่บังคับ)</label><input type="file" id="fPhoto" accept="image/*"><span class="help">${old&&old.photo?'มีรูปเดิมแล้ว เลือกรูปใหม่ถ้าต้องการแทนที่':'เช่น รูปไส้กรองหรือสติกเกอร์วันที่เปลี่ยน'}</span></div>`;
+  ${pickerField('fPhoto','รูปที่แนบ (ไม่บังคับ)',old&&old.photo?'มีรูปเดิมแล้ว ถ่ายหรือเลือกรูปใหม่ถ้าต้องการแทนที่':'เช่น รูปไส้กรองหรือสติกเกอร์วันที่เปลี่ยน')}`;
   const upd=()=>{const d=$('#fDate').value;$('#fDue').textContent=c.months>0&&validISO(d)?'ครบรอบเปลี่ยนครั้งถัดไป: '+thDate(addMonths(d,c.months)):'รอบเปลี่ยน: '+intervalText(c);};
   const p=openModal(old?'แก้ไขบันทึก'+c.change:'บันทึก'+c.change,body,{onSubmit:async()=>{
     const date=$('#fDate').value;if(!validISO(date))throw new Error('เลือกวันที่เปลี่ยน');
     if(date>todayISO())throw new Error('วันที่เปลี่ยนต้องไม่เกินวันนี้');
-    const photo=await prepFile($('#fPhoto').files[0]);
+    const photo=await prepFile(picked('fPhoto'));
     await save('saveChange',{change:{id:old?old.id:uid('C'),compId:c.id,date,by:$('#fBy').value.trim(),note:$('#fNote').value.trim(),photo:old?old.photo||'':'',photoName:old?old.photoName||'':''},photoFile:photo},'บันทึก'+c.change+'แล้ว');}});
   $('#fDate').oninput=upd;upd();return p;
 }
@@ -3325,7 +3370,7 @@ function openResultForm(p,old){
   <div class="grid2"><div class="field"><label for="rOrg">เชื้อที่พบ (ถ้ามี)</label><input id="rOrg" maxlength="120" value="${esc(old?old.organism:'')}"></div>
   <div class="field"><label for="rLab">ห้องปฏิบัติการ / ผู้ตรวจ</label><input id="rLab" maxlength="120" value="${esc(old?old.lab:'')}"></div></div>
   <div class="field"><label for="rNote">หมายเหตุ</label><textarea id="rNote" maxlength="500">${esc(old?old.note:'')}</textarea></div>
-  <div class="field"><label for="rFile">ไฟล์ผลตรวจ (PDF หรือรูป ไม่บังคับ)</label><input type="file" id="rFile" accept="application/pdf,image/*"><span class="help">${old&&old.file?'มีไฟล์เดิมแล้ว เลือกไฟล์ใหม่ถ้าต้องการแทนที่':'ไฟล์ไม่เกิน 8 MB'}</span></div>`;
+  ${pickerField('rFile','ไฟล์ผลตรวจ (ถ่ายรูป / เลือกรูป / PDF ไม่บังคับ)',old&&old.file?'มีไฟล์เดิมแล้ว ถ่ายหรือเลือกไฟล์ใหม่ถ้าต้องการแทนที่':'รูปจะย่อให้อัตโนมัติ · PDF ไม่เกิน 8 MB',{pdf:true})}`;
   const judgeNow=()=>{const r={point:p.id,cfu:$('#rCfu').value,eu:$('#rEu').value},st=resultStatus(r),parts=[];
     if(p.cat==='feed'){$('#rJudge').textContent='จุดนี้ใช้เปรียบเทียบ ไม่ตัดสินผ่านเกณฑ์';return;}
     if(hasVal(r.cfu))parts.push('เพาะเชื้อ: '+(st.cfu?RES_LABEL[st.cfu]:'อ่านค่าไม่ได้'));if(hasVal(r.eu))parts.push('Endotoxin: '+(st.eu?RES_LABEL[st.eu]:'อ่านค่าไม่ได้'));
@@ -3337,7 +3382,7 @@ function openResultForm(p,old){
     if(!cfu&&!eu)throw new Error('กรอกผลเพาะเชื้อหรือ Endotoxin อย่างน้อย 1 ค่า');
     if(cfu&&!parseVal(cfu))throw new Error('ค่าเพาะเชื้อต้องเป็นตัวเลข เช่น <1, 12 หรือ ไม่พบเชื้อ');
     if(eu&&!parseVal(eu))throw new Error('ค่า Endotoxin ต้องเป็นตัวเลข เช่น <0.03 หรือ 0.12');
-    const file=await prepFile($('#rFile').files[0]);
+    const file=await prepFile(picked('rFile'));
     await save('saveResult',{result:{id:old?old.id:uid('R'),point:p.id,date,machine:p.machine?$('#rMachine').value:'',sink,cfu,eu,organism:$('#rOrg').value.trim(),lab:$('#rLab').value.trim(),note:$('#rNote').value.trim(),file:old?old.file||'':'',fileName:old?old.fileName||'':'',fileType:old?old.fileType||'':''},file},'บันทึกผลตรวจ '+p.id+' แล้ว');}});
   ['rCfu','rEu'].forEach(id=>$('#'+id).oninput=judgeNow);judgeNow();return pr;
 }
@@ -3694,13 +3739,13 @@ async function openMachineForm(m,preset,link){
   <div class="field wide"><label for="fLoc">ที่ตั้ง / ใช้งานที่</label><input id="fLoc" maxlength="100" value="${esc(e.location)}"></div>
   <div class="field wide subbox" id="filterBox"><span class="flabel">Bacteria filter ของเครื่องนี้</span><div class="radio-row"><label><input type="radio" name="hasFilter" value="1" ${e.hasFilter?'checked':''}> มี</label><label><input type="radio" name="hasFilter" value="0" ${e.hasFilter?'':'checked'}> ไม่มี</label></div>
     <div class="field" id="daysField"><label for="fDays">รอบเปลี่ยนฟิลเตอร์ (วัน)</label><input id="fDays" type="number" inputmode="numeric" min="1" max="3650" value="${esc(e.filterDays)}" placeholder="ตามคำแนะนำผู้ผลิต"><span class="help">ใช้คำนวณวันครบกำหนดเปลี่ยนครั้งถัดไป</span></div></div>
-  <div class="field wide"><label for="fPhoto">รูปถ่ายเครื่อง</label><input id="fPhoto" type="file" accept="image/*"><span class="help">${e.photo?'มีรูปอยู่แล้ว เลือกรูปใหม่เพื่อแทนที่':'ไม่บังคับ'}</span></div>
+  ${pickerField('fPhoto','รูปถ่ายเครื่อง',e.photo?'มีรูปอยู่แล้ว ถ่ายหรือเลือกรูปใหม่เพื่อแทนที่':'ไม่บังคับ',{wide:true})}
   <div class="field wide"><span class="flabel">สีประจำเครื่องในภาพ 3 มิติ</span><div class="swatches">${tones.map(c=>`<label style="background:${c}" title="${c}"><input type="radio" name="mColor" value="${c}" ${(e.color||tones[0])===c?'checked':''} aria-label="สี ${c}"></label>`).join('')}</div></div>
   <div class="field wide"><label for="fNote">หมายเหตุ</label><textarea id="fNote" maxlength="500" rows="2">${esc(e.note)}</textarea></div></div>`,
   {submitLabel:m?'บันทึกการแก้ไข':'เพิ่มข้อมูลเครื่อง',onSubmit:async()=>{
     const type=fixedType?e.type:(document.querySelector('[name=mType]:checked')||{}).value||'hd',name=$('#fName').value.trim(),year=$('#fYear').value.trim(),hasFilter=type==='hd'&&(document.querySelector('[name=hasFilter]:checked')||{}).value==='1',days=$('#fDays').value.trim();
     if(!name)throw new Error('กรอกชื่อเรียกของเครื่อง');if(year&&!(Number(year)>=2500&&Number(year)<=2700))throw new Error('ปีที่ซื้อเป็นปี พ.ศ. เช่น '+currentBE());if(hasFilter&&days&&!(Number(days)>=1))throw new Error('รอบเปลี่ยนฟิลเตอร์ต้องเป็นจำนวนวัน');
-    const photoFile=await prepFile($('#fPhoto').files[0]);
+    const photoFile=await prepFile(picked('fPhoto'));
     const obj={...(m||{}),id:m?m.id:uid('M'),type,name,brand:$('#fBrand').value.trim(),model:$('#fModel').value.trim(),code:$('#fCode').value.trim(),serial:$('#fSerial').value.trim(),yearBE:year?Number(year):'',status:$('#fStatus').value,location:$('#fLoc').value.trim(),hasFilter,filterDays:hasFilter&&days?Number(days):'',note:$('#fNote').value.trim(),photo:m?m.photo||'':'',color:(document.querySelector('[name=mColor]:checked')||{}).value||e.color||'#19B5A5'};
     return {obj,photoFile};}});
   const sync=()=>{const t=fixedType?e.type:(document.querySelector('[name=mType]:checked')||{}).value,hf=(document.querySelector('[name=hasFilter]:checked')||{}).value==='1';$('#filterBox').hidden=t==='ro';$('#daysField').hidden=!hf;};
@@ -3724,11 +3769,11 @@ async function openFilterForm(m,f){
   <div class="field"><label for="bDue">วันครบกำหนดเปลี่ยนครั้งถัดไป</label><input id="bDue" type="date" value="${esc(String(e.due||'').slice(0,10))}"><span class="help">${days?'คำนวณจากรอบ '+days+' วัน แก้ไขได้':'ยังไม่ได้กำหนดรอบเปลี่ยนในข้อมูลเครื่อง'}</span></div>
   <div class="field"><label for="bLot">Lot / รุ่นฟิลเตอร์</label><input id="bLot" maxlength="60" value="${esc(e.lot)}"></div>
   <div class="field"><label for="bBy">ผู้เปลี่ยน</label><input id="bBy" maxlength="60" value="${esc(e.by)}"></div>
-  <div class="field wide"><label for="bSticker">รูปสติกเกอร์ที่ติดบนเครื่อง</label><input id="bSticker" type="file" accept="image/*"><span class="help">${e.sticker?'มีรูปสติกเกอร์แล้ว เลือกรูปใหม่เพื่อแทนที่':'ไม่บังคับ พิมพ์สติกเกอร์ได้จากรายการหลังบันทึก'}</span></div>
+  ${pickerField('bSticker','รูปสติกเกอร์ที่ติดบนเครื่อง',e.sticker?'มีรูปสติกเกอร์แล้ว ถ่ายหรือเลือกรูปใหม่เพื่อแทนที่':'ไม่บังคับ พิมพ์สติกเกอร์ได้จากรายการหลังบันทึก',{wide:true})}
   <div class="field wide"><label for="bNote">หมายเหตุ</label><textarea id="bNote" maxlength="300" rows="2">${esc(e.note)}</textarea></div></div>`,
   {submitLabel:f?'บันทึกการแก้ไข':'บันทึกการเปลี่ยน',onSubmit:async()=>{
     const date=$('#bDate').value,due=$('#bDue').value;if(!date)throw new Error('ระบุวันที่เปลี่ยนฟิลเตอร์');if(due&&due<=date)throw new Error('วันครบกำหนดต้องอยู่หลังวันที่เปลี่ยน');
-    const stickerFile=await prepFile($('#bSticker').files[0]);
+    const stickerFile=await prepFile(picked('bSticker'));
     return {obj:{...(f||{}),id:f?f.id:uid('F'),machineId:m.id,date,due,lot:$('#bLot').value.trim(),by:$('#bBy').value.trim(),note:$('#bNote').value.trim(),sticker:f?f.sticker||'':''},stickerFile};}});
   $('#bDue').oninput=()=>{dueTouched=true;};$('#bDate').onchange=()=>{if(!dueTouched&&days&&$('#bDate').value)$('#bDue').value=addDays($('#bDate').value,days);};
   const v=await p;if(!v||v===true)return;
