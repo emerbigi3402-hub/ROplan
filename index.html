@@ -1256,15 +1256,26 @@ function pickerShow(id){
   const f=PICKED[id];if(!f){box.hidden=true;box.innerHTML='';return;}
   const isImg=/^image\//.test(f.type)||/\.(jpe?g|png|webp|gif|heic|heif)$/i.test(f.name);
   let media;
-  if(isImg){const u=URL.createObjectURL(f);box.dataset.url=u;media=`<img alt="รูปที่เลือก" src="${u}">`;}
+  if(isImg){const u=URL.createObjectURL(f);box.dataset.url=u;media=`<img alt="รูปที่เลือก" src="${u}" onerror="this.outerHTML='<div class=&quot;pk-file&quot;>🖼 แสดงตัวอย่างรูปนี้ไม่ได้ แต่บันทึกได้ตามปกติ</div>'">`;}
   else media=`<div class="pk-file">📄 ${esc(f.name)}<small>${f.size<1048576?Math.max(1,Math.round(f.size/1024))+' KB':(f.size/1048576).toFixed(2)+' MB'}</small></div>`;
   box.innerHTML=`${media}<button type="button" class="btn danger" data-unpick="${id}">🗑 ลบ${isImg?'รูป':'ไฟล์'}</button>`;
   box.hidden=false;
 }
-document.addEventListener('change',e=>{
+// มือถือ Android: รูปจากแกลเลอรี LINE หรือ Google Photos ถ้าไม่อ่านทันทีตอนเลือก พอกดบันทึกจะอ่านไฟล์ไม่ได้แล้ว
+// จึงคัดลอกไฟล์เก็บในหน่วยความจำทันทีที่เลือก แล้วค่อยล้างช่องเลือกไฟล์
+async function grabFile(f){
+  const buf=f.arrayBuffer?await f.arrayBuffer():await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(r.error||new Error('read'));r.readAsArrayBuffer(f);});
+  if(!buf||!buf.byteLength)throw new Error('ไฟล์ว่าง');
+  return new File([buf],f.name||('photo_'+Date.now()+'.jpg'),{type:f.type||'',lastModified:f.lastModified||Date.now()});
+}
+document.addEventListener('change',async e=>{
   const i=e.target;if(!i||!i.matches||!i.matches('input[data-pick]'))return;
-  const f=i.files&&i.files[0];if(f){PICKED[i.dataset.pick]=f;pickerShow(i.dataset.pick);}
-  i.value='';   // ล้างค่าเพื่อให้ถ่ายใหม่หรือเลือกรูปเดิมซ้ำได้
+  const f=i.files&&i.files[0],id=i.dataset.pick;if(!f)return;
+  const box=document.getElementById('pkPrev_'+id);
+  if(box){box.hidden=false;box.textContent='กำลังอ่านไฟล์…';}
+  try{PICKED[id]=await grabFile(f);pickerShow(id);}
+  catch(err){PICKED[id]=null;pickerShow(id);if(box){box.hidden=false;box.innerHTML='<div class="pk-file" style="color:var(--bad)">อ่านไฟล์นี้ไม่ได้ ลองเลือกรูปใหม่ หรือกดถ่ายรูปแทน (ถ้ารูปอยู่ใน Google Photos หรือคลาวด์ ให้ดาวน์โหลดลงเครื่องก่อน)</div>';}}
+  finally{i.value='';}   // ล้างค่าเพื่อให้ถ่ายใหม่หรือเลือกรูปเดิมซ้ำได้
 });
 document.addEventListener('click',e=>{
   const b=e.target.closest&&e.target.closest('[data-unpick]');if(!b)return;
@@ -4473,7 +4484,7 @@ function fyIdx(s) {
   return m < 0 ? -1 : (m >= 9 ? m - 9 : m + 3);
 }
 const thDate = iso => { const p = iso.split('-'); return `${+p[2]} ${TM[+p[1] - 1]} ${+p[0] + 543}`; };
-const b64 = f => !f ? null : new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = no; r.readAsDataURL(f); });
+const b64 = f => !f ? null : new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = () => no(new Error('อ่านไฟล์ไม่ได้ (' + ((r.error && r.error.name) || 'ไม่ทราบสาเหตุ') + ') ลองเลือกรูปใหม่ หรือกดถ่ายรูปแทน')); r.readAsDataURL(f); });
 
 // ===== 3) UI พื้นฐาน =====
 function nav(open) { const o = open ?? !$('sb').classList.contains('open'); $('sb').classList.toggle('open', o); $('ov').style.display = o ? 'block' : 'none'; }
@@ -4600,12 +4611,27 @@ function pickerHTML(k, title) {
 function pickerShow(k) {
   const f = PK[k], box = $('pkv_' + k); if (!box) return;
   if (!f) { box.textContent = 'ยังไม่ได้เลือกไฟล์'; return; }
-  const img = /^image\//.test(f.type) ? `<img alt="" src="${URL.createObjectURL(f)}">` : '<span style="font-size:30px">📄</span>';
+  const img = /^image\//.test(f.type) ? `<img alt="" src="${URL.createObjectURL(f)}" onerror="this.outerHTML='<span style=&quot;font-size:30px&quot;>🖼</span>'">` : '<span style="font-size:30px">📄</span>';
   box.innerHTML = `${img}<span class="pi">${esc(f.name)}<br><small>${(f.size / 1024).toFixed(0)} KB</small></span><button type="button" class="btn g" data-rm="${k}">✕ เอาออก</button>`;
+}
+// มือถือ Android: รูปจากแกลเลอรี LINE หรือ Google Photos ถ้าไม่อ่านทันทีตอนเลือก พอกดบันทึกจะอ่านไฟล์ไม่ได้แล้ว
+// จึงคัดลอกไฟล์เก็บในหน่วยความจำทันทีที่เลือก แล้วค่อยล้างช่องเลือกไฟล์
+const PICK_FAIL = 'อ่านไฟล์นี้ไม่ได้ ลองเลือกรูปใหม่ หรือกดถ่ายรูปแทน (ถ้ารูปอยู่ใน Google Photos หรือคลาวด์ ให้ดาวน์โหลดลงเครื่องก่อน)';
+async function grabFile(f) {
+  const buf = f.arrayBuffer ? await f.arrayBuffer() : await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(r.error || new Error('read')); r.readAsArrayBuffer(f); });
+  if (!buf || !buf.byteLength) throw new Error('ไฟล์ว่าง');
+  return new File([buf], f.name || ('photo_' + Date.now() + '.jpg'), { type: f.type || '', lastModified: f.lastModified || Date.now() });
 }
 function pickerBind(root, keys) {
   keys.forEach(k => PK[k] = null);
-  root.querySelectorAll('input[data-pk]').forEach(i => i.addEventListener('change', () => { const f = i.files[0]; if (f) { PK[i.dataset.pk] = f; pickerShow(i.dataset.pk); } i.value = ''; }));
+  root.querySelectorAll('input[data-pk]').forEach(i => i.addEventListener('change', async () => {
+    const f = i.files && i.files[0], k = i.dataset.pk, box = $('pkv_' + k);
+    if (!f) return;
+    if (box) box.textContent = 'กำลังอ่านไฟล์…';
+    try { PK[k] = await grabFile(f); pickerShow(k); }
+    catch (e) { PK[k] = null; if (box) box.innerHTML = `<span style="color:#b91c1c">${PICK_FAIL}</span>`; }
+    finally { i.value = ''; }
+  }));
   root.addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) { PK[b.dataset.rm] = null; pickerShow(b.dataset.rm); } });
 }
 // รูปถ่ายมือถือใหญ่ 3-8 MB: ย่อเหลือด้านยาวไม่เกิน 1600 px แล้วส่งเป็น JPEG (PDF ส่งตามเดิม)
