@@ -175,6 +175,16 @@ tbody tr td.sc{background:rgba(250,204,21,.18)}tbody tr:hover td.sc{background:r
   body.lp .Lsheet,body.lp .Lpage{box-shadow:none;margin:0!important}
   body.lp .Lpage{break-after:page}body.lp .Lpage:last-child{break-after:auto}
 }
+/* ===== ตัวเลือกแนบไฟล์: ถ่ายรูป / เลือกรูป / PDF ===== */
+.fm .pk{margin:10px 0 4px;text-align:left}.fm .pk .pkt{font-size:12px;font-weight:600;margin-bottom:5px}
+.fm .pkb{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.fm .pk label.btn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:4px;margin:0;padding:10px 4px;font-size:13px;text-align:center;line-height:1.3;cursor:pointer}
+.fm .pk input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;margin:0;border:0;cursor:pointer;font-size:0}
+.fm .pkv{display:flex;align-items:center;gap:10px;margin-top:7px;padding:7px 10px;border:1px dashed #b9dcd8;border-radius:12px;background:rgba(255,255,255,.7);font-size:13px;color:var(--mut);min-height:48px}
+.fm .pkv img{width:44px;height:44px;object-fit:cover;border-radius:8px;flex:none}.fm .pkv .pi{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.fm .pkv .btn{padding:4px 10px;font-size:12px;margin:0}
+.fm .pkline{margin:6px 0;padding:8px 10px;border-radius:12px;background:rgba(250,204,21,.25);font-size:12px;text-align:left;color:#854d0e;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fm .pkline .btn{padding:4px 10px;font-size:12px;margin:0}
 /* ===== แผนซ่อมบำรุง (PM Plan) ===== */
 .pmfy{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--mut)}
 .mphead{padding:12px 16px 4px;display:grid;gap:2px}.mphead b{font-size:16px;line-height:1.5}.mphead span{font-size:13px;color:var(--mut)}
@@ -4533,6 +4543,52 @@ function renderMonth() {
   $('mCards').innerHTML = card('cb', '🦠 Bacteria', B, 'จุด', labBtn) + card('ce', '🧫 Endotoxin', E, 'จุด') + card('cs', '⭐ พิเศษ', S, 'ครั้ง') + (D.plans.some(p => p.checks.some(hasS)) ? card('csr', '🏭 Smart RO', R, 'จุด') : '');
 }
 
+// ===== ไฟล์แนบ: ถ่ายรูป/เลือกรูป/PDF · ย่อรูปก่อนส่ง · อัปโหลดขึ้น Drive แล้วได้ลิงก์ที่ทุกคนเปิดได้ =====
+const PK = { m: null, x: null, g: null };
+const inLine = /Line\//i.test(navigator.userAgent);
+function openExternal() { const u = new URL(location.href); u.searchParams.set('openExternalBrowser', '1'); location.href = u.toString(); }
+const lineBanner = () => inLine ? '<div class="pkline">เปิดอยู่ในแอปไลน์ ถ้ากล้องหรือแกลเลอรีไม่ขึ้น กดเปิดในเบราว์เซอร์ <button type="button" class="btn g" onclick="openExternal()">เปิดในเบราว์เซอร์</button></div>' : '';
+function pickerHTML(k, title) {
+  const inp = (attr, ic, tx) => `<label class="btn g">${ic} ${tx}<input type="file" ${attr} data-pk="${k}"></label>`;
+  return `<div class="pk"><div class="pkt">${title}</div><div class="pkb">${inp('accept="image/*" capture="environment"', '📷', 'ถ่ายรูป')}${inp('accept="image/*"', '🖼', 'เลือกรูป')}${inp('accept="application/pdf"', '📄', 'ไฟล์ PDF')}</div><div class="pkv" id="pkv_${k}">ยังไม่ได้เลือกไฟล์</div></div>`;
+}
+function pickerShow(k) {
+  const f = PK[k], box = $('pkv_' + k); if (!box) return;
+  if (!f) { box.textContent = 'ยังไม่ได้เลือกไฟล์'; return; }
+  const img = /^image\//.test(f.type) ? `<img alt="" src="${URL.createObjectURL(f)}">` : '<span style="font-size:30px">📄</span>';
+  box.innerHTML = `${img}<span class="pi">${esc(f.name)}<br><small>${(f.size / 1024).toFixed(0)} KB</small></span><button type="button" class="btn g" data-rm="${k}">✕ เอาออก</button>`;
+}
+function pickerBind(root, keys) {
+  keys.forEach(k => PK[k] = null);
+  root.querySelectorAll('input[data-pk]').forEach(i => i.addEventListener('change', () => { const f = i.files[0]; if (f) { PK[i.dataset.pk] = f; pickerShow(i.dataset.pk); } i.value = ''; }));
+  root.addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) { PK[b.dataset.rm] = null; pickerShow(b.dataset.rm); } });
+}
+// รูปถ่ายมือถือใหญ่ 3-8 MB: ย่อเหลือด้านยาวไม่เกิน 1600 px แล้วส่งเป็น JPEG (PDF ส่งตามเดิม)
+async function prep(f) {
+  if (/^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name)) {
+    try {
+      const u = URL.createObjectURL(f), im = new Image(); im.src = u; await im.decode();
+      const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+      c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+      const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height); cx.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+      const d = c.toDataURL('image/jpeg', .82).split(',')[1];
+      return { name: f.name.replace(/\.[^.]+$/, '') + '.jpg', mime: 'image/jpeg', data: d };
+    } catch (e) { /* ถอดรหัสรูปไม่ได้ (เช่น HEIC บางเครื่อง) ส่งไฟล์เดิม */ }
+  }
+  if (f.size > 12e6) throw new Error('ไฟล์ใหญ่เกิน 12 MB');
+  return { name: f.name, mime: f.type || 'application/octet-stream', data: await b64(f) };
+}
+const driveId = u => ((u || '').match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=|thumbnail\?id=)([\w-]{10,})/) || (u || '').match(/docs\.google\.com\/\w+\/d\/([\w-]{10,})/) || [])[1];
+const shareLink = u => { u = (u || '').trim(); const id = driveId(u); return id ? `https://drive.google.com/file/d/${id}/view?usp=sharing` : u; };   // แปลงลิงก์ Drive ที่วางมาให้เป็นลิงก์เปิดได้ทุกคน
+const isAuthErr = e => /DriveApp|ไม่ได้รับอนุญาต|authori[sz]|permission/i.test((e && e.message) || '');
+const AUTH_MSG = 'Google Drive ยังไม่ได้อนุญาตสิทธิ์ให้สคริปต์ ให้เปิด Apps Script รันฟังก์ชัน authorizeDrive แล้ว Deploy เป็น New version ก่อน จากนั้นลองใหม่';
+// อัปโหลดขึ้น Drive (ฟังก์ชัน uploadFile ใน Code.gs) -> {url} ที่ตั้งสิทธิ์ให้ทุกคนที่มีลิงก์เปิดได้ ; ถ้ายังไม่มีฟังก์ชันนี้ คืน null ให้ใช้วิธีเดิม
+async function uploadPicked(f) {
+  const p = await prep(f);
+  try { const r = await call('uploadFile', { name: p.name, mime: p.mime, data: p.data }); return { url: r.url, shared: r.shared !== false, p }; }
+  catch (e) { if (isAuthErr(e)) throw e; return { url: '', p }; }
+}
+
 // ===== 5) ฟอร์มและการบันทึก =====
 const wait = t => Swal.fire({ title: t, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
 async function save(fn, ...a) {
@@ -4555,15 +4611,20 @@ async function quick(i, type, m) {
     <label>ประเภทการตรวจ<select id="f_t"><option value="C/S" ${type === 'C/S' ? 'selected' : ''}>Bacteria (C/S)</option><option value="Endotoxin" ${type !== 'C/S' ? 'selected' : ''}>Endotoxin (LAL)</option></select></label>
     <label>ส่งตรวจที่<select id="f_s"><option value="BIDI">BIDI</option><option value="Smart RO" ${toS ? 'selected' : ''}>Smart RO</option></select></label>
     <label>ผลการตรวจ<input id="f_r" placeholder="เช่น NG, < 0.001, 1.25"></label>
-    <label>เอกสารผลตรวจ (PDF/รูปภาพ)<input type="file" id="f_m" accept="image/*,application/pdf"></label>
+    ${lineBanner()}${pickerHTML('m', 'เอกสารผลตรวจ (ถ่ายรูป / เลือกรูป / PDF)')}
     <label>หรือวางลิงก์เดิม<input type="url" id="f_u" placeholder="https://..."></label>
     <label>หมายเหตุ<input id="f_n"></label>
-    <label>แนบภาพเพิ่มเติม<input type="file" id="f_x" accept="image/*,application/pdf"></label></div>`,
+    ${pickerHTML('x', 'แนบภาพเพิ่มเติม (ไม่บังคับ)')}
+    <p class="Lhint" style="text-align:left;margin-top:8px">ไฟล์ที่อัปโหลดจะได้ลิงก์ที่ทุกคนที่มีลิงก์เปิดดูได้</p></div>`,
+    didOpen: el => pickerBind(el, ['m', 'x']),
     preConfirm: async () => {
       if (!$('f_d').value || !$('f_r').value.trim()) return Swal.showValidationMessage('กรุณากรอกวันที่และผลการตรวจ');
-      const mf = $('f_m').files[0], xf = $('f_x').files[0];
-      return { date: thDate($('f_d').value), location: $('f_l').value, type: $('f_t').value, resultValue: $('f_r').value.trim(), link: $('f_u').value, note: $('f_n').value, lab: $('f_s').value,
-        ...(mf && { mainFileName: mf.name, mainFileMime: mf.type, mainFileData: await b64(mf) }), ...(xf && { extraFileName: xf.name, extraFileMime: xf.type, extraFileData: await b64(xf) }) };
+      const o = { date: thDate($('f_d').value), location: $('f_l').value, type: $('f_t').value, resultValue: $('f_r').value.trim(), link: shareLink($('f_u').value), note: $('f_n').value, lab: $('f_s').value };
+      try {
+        if (PK.m) { const u = await uploadPicked(PK.m); if (u.url) o.link = u.url; else Object.assign(o, { mainFileName: u.p.name, mainFileMime: u.p.mime, mainFileData: u.p.data }); }
+        if (PK.x) { const u = await uploadPicked(PK.x); if (u.url) o.extraLink = u.url; else Object.assign(o, { extraFileName: u.p.name, extraFileMime: u.p.mime, extraFileData: u.p.data }); }
+      } catch (e) { return Swal.showValidationMessage(isAuthErr(e) ? AUTH_MSG : 'อัปโหลดไฟล์ไม่สำเร็จ: ' + e.message); }
+      return o;
     } });
   if (r.isConfirmed) save('saveResultData', r.value);
 }
@@ -4572,11 +4633,13 @@ async function pmForm() {
   const t = new Date(), def = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
   const r = await Swal.fire({ ...FM_OPT, title: 'บันทึกรายการ PM', confirmButtonText: 'บันทึกรายการ PM', confirmButtonColor: '#be185d', html: `<div class="fm">
     <label>วันที่<input type="date" id="g_d" value="${def}"></label><label>ปัญหาที่พบ<input id="g_i"></label><label>การแก้ไข<input id="g_a"></label><label>หมายเหตุ<input id="g_n"></label>
-    <label>แนบรูปภาพ / ไฟล์<input type="file" id="g_f" accept="image/*,application/pdf"></label></div>`,
+    ${lineBanner()}${pickerHTML('g', 'แนบรูปภาพ / ไฟล์ (ถ่ายรูป / เลือกรูป / PDF)')}</div>`,
+    didOpen: el => pickerBind(el, ['g']),
     preConfirm: async () => {
       if (!$('g_d').value || !$('g_i').value.trim() || !$('g_a').value.trim()) return Swal.showValidationMessage('กรุณากรอกวันที่ ปัญหาที่พบ และการแก้ไข');
-      const f = $('g_f').files[0];
-      return { date: thDate($('g_d').value), issue: $('g_i').value.trim(), action: $('g_a').value.trim(), note: $('g_n').value, ...(f && { pmFileName: f.name, pmFileMime: f.type, pmFileData: await b64(f) }) };
+      const o = { date: thDate($('g_d').value), issue: $('g_i').value.trim(), action: $('g_a').value.trim(), note: $('g_n').value };
+      if (PK.g) { try { const u = await uploadPicked(PK.g); if (u.url) o.link = u.url; else Object.assign(o, { pmFileName: u.p.name, pmFileMime: u.p.mime, pmFileData: u.p.data }); } catch (e) { return Swal.showValidationMessage(isAuthErr(e) ? AUTH_MSG : 'อัปโหลดไฟล์ไม่สำเร็จ: ' + e.message); } }
+      return o;
     } });
   if (r.isConfirmed) save('savePMData', r.value);
 }
